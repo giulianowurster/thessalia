@@ -28,7 +28,7 @@
             alter: 21, groesse: 176, gewicht: 68, aussehen: "schwarze Haut, grau-grüne Augen",
 
             /* Trefferpunkte: fest für diese Stufe (gewürfelt + KO + Abhärtung) */
-            tp_max: 73,
+            tp_max: 82,
 
             /* Attribute (Modifikatoren werden berechnet) */
             st: 12, ge: 20, ko: 14, "in": 9, we: 18, ch: 8,
@@ -38,7 +38,7 @@
                 { k: "krieger", name: "Krieger", stufe: 4, zusatz: "Speerkrieger", gab: "voll", rw: ["gut", "schlecht", "schlecht"], fp: 2,
                   fert: ["Einschüchtern", "Handwerk", "Klettern", "Mit Tieren umgehen", "Reiten", "Schwimmen", "Überlebenskunst",
                          "Wissen (Baukunst)", "Wissen (Gewölbe)", "Beruf: Tänzerin"] },
-                { k: "moench", name: "Mönch", stufe: 4, zusatz: "", gab: "mittel", rw: ["gut", "gut", "gut"], fp: 4,
+                { k: "moench", name: "Mönch", stufe: 5, zusatz: "", gab: "mittel", rw: ["gut", "gut", "gut"], fp: 4,
                   fert: ["Akrobatik", "Auftreten", "Einschüchtern", "Entfesselung", "Handwerk", "Heimlichkeit", "Klettern",
                          "Motiv erkennen", "Reiten", "Schwimmen", "Wahrnehmung", "Wissen (Geschichte)", "Wissen (Religion)", "Beruf: Tänzerin"] },
                 { k: "druide", name: "Druide", stufe: 1, zusatz: "Wachstum", gab: "mittel", rw: ["gut", "schlecht", "gut"], fp: 4,
@@ -74,7 +74,7 @@
 
             /* Fertigkeiten: Name, Attribut, Ränge, nur geübt, Zusatz (Klassenfertigkeit kommt aus den Klassen) */
             fertigkeiten: [
-                ["Akrobatik", "ge", 5, 0, ' (<span data-q="+ausgl_schreiten"></span> vs AoO)'],
+                ["Akrobatik", "ge", 6, 0, ' (<span data-q="+ausgl_schreiten"></span> vs AoO)'],
                 ["Auftreten", "ch", 0, 0],
                 ["Beruf: Tänzerin", "we", 1, 1],
                 ["Bluffen", "ch", 0, 0],
@@ -86,18 +86,18 @@
                 ["Handwerk", "in", 0, 0],
                 ["Heilkunde", "we", 0, 0],
                 ["Heimlichkeit", "ge", 2, 0],
-                ["Klettern", "st", 2, 0],
+                ["Klettern", "st", 3, 0],
                 ["Magischen Gegenstand benutzen", "ch", 0, 1],
                 ["Mechanismus", "ge", 0, 1],
                 ["Mit Tieren umgehen", "ch", 1, 1],
                 ["Motiv erkennen", "we", 0, 0],
                 ["Reiten", "ge", 0, 0],
                 ["Schätzen", "in", 0, 0],
-                ["Schwimmen", "st", 1, 0],
+                ["Schwimmen", "st", 2, 0],
                 ["Sprachenkunde", "in", 0, 1],
                 ["Überlebenskunst", "we", 1, 0],
                 ["Verkleiden", "ch", 0, 0],
-                ["Wahrnehmung", "we", 9, 0],
+                ["Wahrnehmung", "we", 10, 0],
                 ["Wissen (Adel)", "in", 0, 1],
                 ["Wissen (Arkanes)", "in", 0, 1],
                 ["Wissen (Baukunst)", "in", 0, 1],
@@ -139,6 +139,8 @@
                 "Ruhiger Geist": "classes/core-classes/monk/#still_mind_ex",
                 "Ki-Vorrat": "classes/core-classes/monk/#ki_pool_su",
                 "Langsamer Fall": "classes/core-classes/monk/#slow_fall_ex",
+                "Hochsprung": "classes/core-classes/monk/#high_jump_ex",
+                "Reinheit des Körpers": "classes/core-classes/monk/#purity_of_body_ex",
                 "Vergrößern (Su)": "classes/core-classes/cleric/domains/paizo-domains/plant-domain/growth/",
                 "Zauber": "classes/core-classes/druid/#spells",
                 "Naturgespür": "classes/core-classes/druid/#nature_sense_ex",
@@ -199,7 +201,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&amp;family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap">
     <style>
-        /* Charakterbogen Thessalia, Stufe 9 (einfaches JavaScript nur zum Rechnen, auch für alte iPads).
+        /* Charakterbogen Thessalia, Stufe 10 (einfaches JavaScript nur zum Rechnen, auch für alte iPads).
            Aufbau: Kopf (Name, TP, Attribute) · Tabs · Tab Kampf: 3 Spalten (Abwehr | Angriff | Fertigkeiten)
            · Tab Talente: Talente | Klassenmerkmale, darunter Schnelle Aktion und Herkunft.
            Farben und Schriften nur über die Variablen unten; alle Zahlen oben in W (Safari ab iOS 9.3; das Grid-Layout braucht ohnehin iOS 10.3). */
@@ -704,7 +706,7 @@
                             Alle diese Optionen konkurrieren um dieselbe Aktion:
                             <ul>
                                 <li><b>Vergrößern</b></li>
-                                <li><b>Ki</b>: Extra-Angriff im Schlaghagel / <span data-q="+ki_rk"></span> RK / <span data-q="+ki_bew"></span> m</li>
+                                <li><b>Ki</b>: Extra-Angriff im Schlaghagel / <span data-q="+ki_rk"></span> RK / <span data-q="+ki_bew"></span> m / +20 Sprung</li>
                                 <li><b>Speertanzreichweite</b></li>
                                 <li><b>Speertanzstil einnehmen</b> (1. Runde)</li>
                                 <li><b>Speerparade</b> und <b>Stirnreif</b> als sofortige Aktion verbrauchen die nächste schnelle Aktion</li>
@@ -1002,6 +1004,14 @@
                                 <tr>
                                     <td>Mönch 4</td>
                                     <td><b>Langsamer Fall</b> <span>6 m weniger Fallschaden an einer Wand</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Mönch 5</td>
+                                    <td><b>Hochsprung</b> <span>+<span data-q="moench"></span> Akrobatik beim Springen, immer mit Anlauf; 1 Ki (schnelle Aktion): +20 auf einen Sprung</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Mönch 5</td>
+                                    <td><b>Reinheit des Körpers</b> <span>immun gegen alle Krankheiten, auch magische und übernatürliche</span></td>
                                 </tr>
                             </tbody>
                             <tbody>
