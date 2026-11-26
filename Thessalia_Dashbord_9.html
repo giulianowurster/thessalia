@@ -51,7 +51,7 @@
             /* Zauber (Druide 1): Plätze laut Klassentabelle */
             orisons: 3, zauber_1: 1, domaene: 1,
 
-            /* Zustände: Wirkung bei aktivem Schalter */
+            /* Werte der Schalter (Wirkung unten in "schalter") */
             vg_st: 2, vg_ge: -2, vg_groesse: -1, vg_km: 1, vg_heimlichkeit: -4, vg_fliegen: -2,
             shi_schaden: 1,
             hast: 1, hast_bew: 9,
@@ -98,6 +98,20 @@
                 ["Wissen (Natur)", "in", 1, 1],
                 ["Wissen (Religion)", "in", 1, 1],
                 ["Zauberkunde", "in", 1, 1]
+            ],
+
+            /* Schalter (Tab Kampf): Kennung, Name, englisch, Auswirkung. Werte als Zahl oder als Name eines Werts oben.
+               Auswirkung wie bei Zuständen, dazu: gr (Größenstufen: Reichweite, Würfel), gr_mod (Größenmod. auf Angriff und RK),
+               km (KMB und KMV), ausweich (RK, Berührung, KMV), ruestung, ref, extra (Angriffe im vollen Angriff),
+               bew_hast (Bewegung, höchstens verdoppelt), speer_schaden, speer_gr (Würfelstufen nur Speer), speer_typ, "sk:Name" (eine Fertigkeit) */
+            schalter: [
+                ["enl", "Vergrößert", "enlarged", { st: "vg_st", ge: "vg_ge", gr: 1, gr_mod: "vg_groesse", km: "vg_km",
+                    "sk:Heimlichkeit": "vg_heimlichkeit", "sk:Fliegen": "vg_fliegen" }],
+                ["shi", "Shillelagh", "shillelagh", { speer_schaden: "shi_schaden", speer_gr: 2, speer_typ: "typ_shi" }],
+                ["has", "Hast", "haste", { angriff: "hast", ausweich: "hast", ref: "hast", extra: 1, bew_hast: "hast_bew" }],
+                ["mag", "Magierrüstung", "mage armor", { ruestung: "magierruestung" }],
+                ["cou", "Lied des Mutes", "inspire courage", { angriff: "mut", schaden: "mut" }],
+                ["def", "Defensiv kämpfen", "fighting defensively", { angriff: "def_angriff", ausweich: "def_rk" }]
             ],
 
             /* Zustände (Tab 3): Kennung, Name, englisch, Auswirkung, Regeltext. Negative Stufen zählen je Stufe.
@@ -272,12 +286,9 @@
         .brk .rk td, .brk .rk th { padding: 1px 4px; }
         .brk .rk th { white-space: nowrap; }
         .brk .rk td:first-child { color: var(--ink); white-space: nowrap; }
-        /* Schalter-Zeilen: aus = ausgeblendet, an = grün (negativer Bonus: ocker, siehe unten) */
-        .rk tr[class^="sw-"] { display: none; }
-        #t-mag:checked ~ .wrap .rk tr.sw-mag, #t-has:checked ~ .wrap .rk tr.sw-has,
-        #t-def:checked ~ .wrap .rk tr.sw-def, #t-enl:checked ~ .wrap .rk tr.sw-enl,
-        #t-cou:checked ~ .wrap .rk tr.sw-cou, #t-shi:checked ~ .wrap .rk tr.sw-shi { display: table-row; }
-        .rk tr[class^="sw-"] td.sw { color: var(--jade); }
+        /* Schalter-Zeilen: aus = ausgeblendet (das Skript blendet ein), an = grün (negativer Bonus: rot, siehe unten) */
+        .rk tr[data-sw] { display: none; }
+        .rk tr[data-sw] td.sw { color: var(--jade); }
 
         /* ---------- Angriffsbox ---------- */
         .atk { background: var(--panel); border: 1.5px solid var(--jade); border-radius: 6px; padding: 8px 10px; }
@@ -365,23 +376,10 @@
         }
         @media (prefers-reduced-motion:no-preference) { .tog, .v { transition: color .15s,background .15s,border-color .15s; } }
 
-        /* Schadenstabelle: aktuelle Zeile markieren */
-        #t-enl:not(:checked) ~ #t-shi:not(:checked) ~ .wrap #dmgtab tr[data-row="0"],
-        #t-enl:checked ~ #t-shi:not(:checked) ~ .wrap #dmgtab tr[data-row="1"],
-        #t-enl:not(:checked) ~ #t-shi:checked ~ .wrap #dmgtab tr[data-row="2"],
-        #t-enl:checked ~ #t-shi:checked ~ .wrap #dmgtab tr[data-row="3"] { background: var(--jade-soft); }
-
-        /* aktive Schalter grün einfärben */
-        #t-enl:checked ~ .wrap .tog[data-k="enl"], #t-shi:checked ~ .wrap .tog[data-k="shi"],
-        #t-has:checked ~ .wrap .tog[data-k="has"], #t-mag:checked ~ .wrap .tog[data-k="mag"],
-        #t-cou:checked ~ .wrap .tog[data-k="cou"], #t-def:checked ~ .wrap .tog[data-k="def"] {
-            border-color: var(--jade);
-            background: var(--jade-soft);
-            color: var(--jade);
-        }
-        #t-enl:checked ~ .wrap .tog[data-k="enl"] .dot, #t-shi:checked ~ .wrap .tog[data-k="shi"] .dot,
-        #t-has:checked ~ .wrap .tog[data-k="has"] .dot, #t-mag:checked ~ .wrap .tog[data-k="mag"] .dot,
-        #t-cou:checked ~ .wrap .tog[data-k="cou"] .dot, #t-def:checked ~ .wrap .tog[data-k="def"] .dot { background: currentColor; }
+        /* aktive Zeile der Schadenstabelle und aktive Schalter (Klasse "an" setzt das Skript) */
+        #dmgtab tr.an { background: var(--jade-soft); }
+        .tog.an { border-color: var(--jade); background: var(--jade-soft); color: var(--jade); }
+        .tog.an .dot { background: currentColor; }
 
         /* versteckte Checkboxen/Radios; Tabs */
         .hid { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
@@ -403,7 +401,7 @@
         /* von Schaltern geänderte Werte (setzt das Skript) */
         /* Wirkung von Schaltern und Zuständen: nur positiv = grün, nur negativ = rot, beides = ocker */
         .chg.pos { color: var(--jade); }
-        .chg.neg, .rk tr[class^="sw-"] td.neg { color: var(--rot) !important; }
+        .chg.neg, .rk tr[data-sw] td.neg { color: var(--rot) !important; }
         .chg.beide { color: var(--ochre); }
 
         /* ---------- Zustände ---------- */
@@ -453,12 +451,6 @@
     <input type="radio" name="tabsel" id="r-tal" class="hid">
     <input type="radio" name="tabsel" id="r-zust" class="hid">
     <input type="radio" name="tabsel" id="r-wuerf" class="hid">
-    <input type="checkbox" id="t-enl" class="hid">
-    <input type="checkbox" id="t-shi" class="hid">
-    <input type="checkbox" id="t-has" class="hid">
-    <input type="checkbox" id="t-mag" class="hid">
-    <input type="checkbox" id="t-cou" class="hid">
-    <input type="checkbox" id="t-def" class="hid">
     <input type="checkbox" id="t-no" class="hid">
     <div class="wrap">
 
@@ -516,13 +508,7 @@
         </div>
 
         <div class="panel" id="p-kampf">
-            <div class="state no-print">
-                <label class="tog" data-k="enl" for="t-enl"><span class="dot"></span>Vergrößert</label>
-                <label class="tog" data-k="shi" for="t-shi"><span class="dot"></span>Shillelagh</label>
-                <label class="tog" data-k="has" for="t-has"><span class="dot"></span>Hast</label>
-                <label class="tog" data-k="mag" for="t-mag"><span class="dot"></span>Magierrüstung</label>
-                <label class="tog" data-k="cou" for="t-cou"><span class="dot"></span>Lied des Mutes</label>
-                <label class="tog" data-k="def" for="t-def"><span class="dot"></span>Defensiv kämpfen</label>
+            <div class="state no-print" id="schalter">
                 <label class="zak" for="r-zust" id="zaktiv"></label>
             </div>
 
@@ -551,17 +537,17 @@
                             <table class="rk rkac">
                                 <tr><th>Typ</th><th>Bonus</th><th class="r">Ber.</th><th class="r">Fl. F.</th></tr>
                                 <tr><td>Grundwert</td><td>Basis: 10</td><td class="r">✓</td><td class="r">✓</td></tr>
-                                <tr class="sw-mag"><td>Rüstung</td><td class="sw">Magierrüstung: <span data-q="+magierruestung"></span></td><td class="r">–</td><td class="r">✓</td></tr>
+                                <tr data-sw="mag"><td>Rüstung</td><td class="sw">Magierrüstung: <span data-q="+magierruestung"></span></td><td class="r">–</td><td class="r">✓</td></tr>
                                 <tr><td>Schild</td><td>Schildring: <span data-q="+schildring"></span></td><td class="r">–</td><td class="r">✓</td></tr>
                                 <tr><td>Ablenkung</td><td>Schutzring: <span data-q="+ablenkung"></span></td><td class="r">✓</td><td class="r">✓</td></tr>
                                 <tr><td>GE</td><td>GE-Modifikator: <span data-q="+ge_m"></span></td><td class="r">✓</td><td class="r">–</td></tr>
                                 <tr><td>WE</td><td>WE-Modifikator (Mönch): <span data-q="+we_m"></span></td><td class="r">✓</td><td class="r">✓</td></tr>
                                 <tr><td>Mönch</td><td><span data-q="+moench_rk"></span> (Stufe <span data-q="moench"></span>)</td><td class="r">✓</td><td class="r">✓</td></tr>
                                 <tr><td>Ausweichen</td><td>Ausweichen (Talent): <span data-q="+ausweichen"></span></td><td class="r">✓</td><td class="r">–</td></tr>
-                                <tr class="sw-has"><td></td><td class="sw">Hast: <span data-q="+hast"></span></td><td class="r">✓</td><td class="r">–</td></tr>
+                                <tr data-sw="has"><td></td><td class="sw">Hast: <span data-q="+hast"></span></td><td class="r">✓</td><td class="r">–</td></tr>
                                 <tr><td></td><td>Ki (schnelle Aktion): <span data-q="+ki_rk"></span></td><td class="r">✓</td><td class="r">–</td></tr>
-                                <tr class="sw-def"><td></td><td class="sw">Def. kämpfen: <span data-q="+def_rk_basis"></span><span data-wenn="def_akro_ok">, <span data-q="+def_akro_bonus"></span> (Akrobatik ≥<span data-q="def_akro_raenge"></span>)</span></td><td class="r">✓</td><td class="r">–</td></tr>
-                                <tr class="sw-enl"><td>Größe</td><td class="sw">Vergrößert: <span data-q="vg_groesse"></span></td><td class="r">✓</td><td class="r">✓</td></tr>
+                                <tr data-sw="def"><td></td><td class="sw">Def. kämpfen: <span data-q="+def_rk_basis"></span><span data-wenn="def_akro_ok">, <span data-q="+def_akro_bonus"></span> (Akrobatik ≥<span data-q="def_akro_raenge"></span>)</span></td><td class="r">✓</td><td class="r">–</td></tr>
+                                <tr data-sw="enl"><td>Größe</td><td class="sw">Vergrößert: <span data-q="vg_groesse"></span></td><td class="r">✓</td><td class="r">✓</td></tr>
                             </table>
                             Ausweichboni stapeln untereinander.</details>
 
@@ -588,7 +574,7 @@
                                 <tbody>
                                     <tr><td>Attribut</td><td>KO: <span data-q="+ko_m"></span></td><td>GE: <span data-q="+ge_m"></span></td><td>WE: <span data-q="+we_m"></span></td></tr>
                                     <tr><td>Resistenz</td><td>Umhang: <span data-q="+umhang"></span></td><td>Umhang: <span data-q="+umhang"></span></td><td>Umhang: <span data-q="+umhang"></span></td></tr>
-                                    <tr class="sw-has"><td>Ausweichen</td><td></td><td class="sw">Hast: <span data-q="+hast"></span></td><td></td></tr>
+                                    <tr data-sw="has"><td>Ausweichen</td><td></td><td class="sw">Hast: <span data-q="+hast"></span></td><td></td></tr>
                                 </tbody>
                             </table>
                             <span data-q="+ruhiger_geist"></span> Wille gegen Verzauberung (Ruhiger Geist)<br>Entrinnen: gelungener Reflexwurf = kein Schaden</details>
@@ -617,10 +603,10 @@
                                 <tr><td>Attribut</td><td>ST: <span data-q="+st_m"></span></td><td>GE (Finesse): <span data-q="+ge_m"></span></td><td>ST: <span data-q="+st_m"></span></td></tr>
                                 <tr><td>Waffe</td><td></td><td>Waffenfokus: <span data-q="+waffenfokus"></span></td><td></td></tr>
                                 <tr><td></td><td></td><td>Meisterhaft: <span data-q="+meisterhaft"></span></td><td></td></tr>
-                                <tr class="sw-has"><td>Hast</td><td class="sw">Hast: <span data-q="+hast"></span></td><td class="sw">Hast: <span data-q="+hast"></span></td><td></td></tr>
-                                <tr class="sw-def"><td>Defensiv</td><td class="sw">Def. kämpfen: <span data-q="+def_angriff"></span></td><td class="sw">Def. kämpfen: <span data-q="+def_angriff"></span></td><td></td></tr>
-                                <tr class="sw-cou"><td>Moral</td><td class="sw">Lied des Mutes: <span data-q="+mut"></span></td><td class="sw">Lied des Mutes: <span data-q="+mut"></span></td><td></td></tr>
-                                <tr class="sw-enl"><td>Größe</td><td class="sw">Vergrößert: <span data-q="+vg_km"></span></td><td class="sw">Vergrößert: <span data-q="+vg_km"></span></td><td class="sw">Vergrößert: <span data-q="+vg_kmv"></span></td></tr>
+                                <tr data-sw="has"><td>Hast</td><td class="sw">Hast: <span data-q="+hast"></span></td><td class="sw">Hast: <span data-q="+hast"></span></td><td></td></tr>
+                                <tr data-sw="def"><td>Defensiv</td><td class="sw">Def. kämpfen: <span data-q="+def_angriff"></span></td><td class="sw">Def. kämpfen: <span data-q="+def_angriff"></span></td><td></td></tr>
+                                <tr data-sw="cou"><td>Moral</td><td class="sw">Lied des Mutes: <span data-q="+mut"></span></td><td class="sw">Lied des Mutes: <span data-q="+mut"></span></td><td></td></tr>
+                                <tr data-sw="enl"><td>Größe</td><td class="sw">Vergrößert: <span data-q="+vg_km"></span></td><td class="sw">Vergrößert: <span data-q="+vg_km"></span></td><td class="sw">Vergrößert: <span data-q="+vg_kmv"></span></td></tr>
                             </table>
                             Mit Waffe gilt für Entwaffnen, Zerschmettern und Zu-Fall-Bringen.</details>
                     </section>
@@ -711,18 +697,18 @@
                                 <tr><td>Attribut</td><td class="r">GE (Finesse): <span data-q="+ge_m"></span></td><td class="r">GE (Finesse): <span data-q="+ge_m"></span></td><td></td></tr>
                                 <tr><td>Waffe</td><td class="r">Waffenfokus: <span data-q="+waffenfokus"></span></td><td class="r">Waffenfokus: <span data-q="+waffenfokus"></span></td><td></td></tr>
                                 <tr><td></td><td class="r">Meisterhaft: <span data-q="+meisterhaft"></span></td><td class="r">Meisterhaft: <span data-q="+meisterhaft"></span></td><td></td></tr>
-                                <tr class="sw-has"><td>Hast</td><td class="r sw">Hast: <span data-q="+hast"></span></td><td class="r sw">Hast: <span data-q="+hast"></span></td><td></td></tr>
-                                <tr class="sw-def"><td>Defensiv</td><td class="r sw">Def. kämpfen: <span data-q="+def_angriff"></span></td><td class="r sw">Def. kämpfen: <span data-q="+def_angriff"></span></td><td></td></tr>
-                                <tr class="sw-cou"><td>Moral</td><td class="r sw">Lied des Mutes: <span data-q="+mut"></span></td><td class="r sw">Lied des Mutes: <span data-q="+mut"></span></td><td></td></tr>
-                                <tr class="sw-enl"><td>Größe</td><td class="r sw">Vergrößert: <span data-q="vg_groesse"></span></td><td class="r sw">Vergrößert: <span data-q="vg_groesse"></span></td><td></td></tr>
+                                <tr data-sw="has"><td>Hast</td><td class="r sw">Hast: <span data-q="+hast"></span></td><td class="r sw">Hast: <span data-q="+hast"></span></td><td></td></tr>
+                                <tr data-sw="def"><td>Defensiv</td><td class="r sw">Def. kämpfen: <span data-q="+def_angriff"></span></td><td class="r sw">Def. kämpfen: <span data-q="+def_angriff"></span></td><td></td></tr>
+                                <tr data-sw="cou"><td>Moral</td><td class="r sw">Lied des Mutes: <span data-q="+mut"></span></td><td class="r sw">Lied des Mutes: <span data-q="+mut"></span></td><td></td></tr>
+                                <tr data-sw="enl"><td>Größe</td><td class="r sw">Vergrößert: <span data-q="vg_groesse"></span></td><td class="r sw">Vergrößert: <span data-q="vg_groesse"></span></td><td></td></tr>
                             </table>
                             <table class="rk ac4">
                                 <tr><th>Schaden</th><th class="r">Einzeln</th><th class="r">Schlaghagel</th><th></th></tr>
                                 <tr><td>Würfel</td><td class="r">Tepoztopilli: <span data-q="wuerfel"></span></td><td class="r">Tepoztopilli: <span data-q="wuerfel"></span></td><td></td></tr>
                                 <tr><td>Attribut</td><td class="r">ST ×1,5: <span data-q="+st15"></span></td><td class="r">ST: <span data-q="+st_m"></span></td><td></td></tr>
                                 <tr><td>Talent</td><td class="r">Waffenspez.: <span data-q="+waffenspez"></span></td><td class="r">Waffenspez.: <span data-q="+waffenspez"></span></td><td></td></tr>
-                                <tr class="sw-shi"><td>Shillelagh</td><td class="r sw">Shillelagh: <span data-q="+shi_schaden"></span></td><td class="r sw">Shillelagh: <span data-q="+shi_schaden"></span></td><td></td></tr>
-                                <tr class="sw-cou"><td>Moral</td><td class="r sw">Lied des Mutes: <span data-q="+mut"></span></td><td class="r sw">Lied des Mutes: <span data-q="+mut"></span></td><td></td></tr>
+                                <tr data-sw="shi"><td>Shillelagh</td><td class="r sw">Shillelagh: <span data-q="+shi_schaden"></span></td><td class="r sw">Shillelagh: <span data-q="+shi_schaden"></span></td><td></td></tr>
+                                <tr data-sw="cou"><td>Moral</td><td class="r sw">Lied des Mutes: <span data-q="+mut"></span></td><td class="r sw">Lied des Mutes: <span data-q="+mut"></span></td><td></td></tr>
                             </table>
                             Shillelagh: Würfel 2 Größen größer, stapelt mit Vergrößern; +1 ersetzt meisterhaft beim Angriff<br>Hast und Ki: je +1 Angriff im Schlaghagel, beide stapeln (<a href="https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9qk0" target="_blank" rel="noopener">Paizo-FAQ</a>)</details>
 
@@ -1062,7 +1048,7 @@
     </script>
     <script>
         /* ==========================================================================
-           RECHNUNG: alle Werte aus W. t = aktive Schalter (enl, shi, has, mag, cou, def).
+           RECHNUNG: alle Werte aus W. t = aktive Schalter und Zustände ({ has: 1, neg: 2, … }).
            Nur einfaches JavaScript (var, function, for), damit es auch auf alten iPads läuft.
            ========================================================================== */
         function mod(x) { return Math.floor((x - 10) / 2); }
@@ -1102,25 +1088,25 @@
             var Q = {}, k, i;
             for (k in W) Q[k] = W[k];
 
-            /* Schalter: Wirkung, sonst 0 */
-            var xst = t.enl ? W.vg_st : 0, xge = t.enl ? W.vg_ge : 0, xgr = t.enl ? W.vg_groesse : 0, xkm = t.enl ? W.vg_km : 0;
-            var xhast = t.has ? W.hast : 0, xmag = t.mag ? W.magierruestung : 0, xmut = t.cou ? W.mut : 0;
-            var xshi = t.shi ? W.shi_schaden : 0;
             /* Defensiv kämpfen: Grundbonus, plus Zusatzbonus wenn die Akrobatik-Ränge in der Fertigkeitentabelle reichen */
             Q.def_akro_ok = fertigkeit("Akrobatik")[2] >= W.def_akro_raenge;
             Q.def_rk = W.def_rk_basis + (Q.def_akro_ok ? W.def_akro_bonus : 0);
-            var xdefa = t.def ? W.def_angriff : 0, xdefr = t.def ? Q.def_rk : 0;
-            /* Zustände: Auswirkungen aufsummieren (Wert im Schalter: 0/1, Negative Stufen: Anzahl) */
-            var zs = { angriff: 0, nah: 0, schaden: 0, rw: 0, fert: 0, ini: 0, st: 0, ge: 0, rk: 0, kmv: 0, tp: 0, halb: 0, ge_weg: 0 };
-            for (i = 0; i < W.zustaende.length; i++) {
-                var zu = W.zustaende[i], m = t.z ? t.z[zu[0]] : 0;
-                for (k in zu[3]) zs[k] += zu[3][k] * m;
+
+            /* Schalter und Zustände: Auswirkungen aufsummieren (t[id]: 0/1, Negative Stufen: Anzahl); Texte ersetzen */
+            var S = {}, wirk = W.schalter.concat(W.zustaende);
+            for (i = 0; i < wirk.length; i++) {
+                var m = t[wirk[i][0]] || 0, a = wirk[i][3];
+                if (m) for (k in a) {
+                    var v = typeof a[k] == "string" ? Q[a[k]] : a[k];
+                    S[k] = typeof v == "string" ? v : (S[k] || 0) + v * m;
+                }
             }
-            var kampf = xhast + xmut + xdefa + zs.angriff;   /* gilt für alle Angriffe und KMB */
-            var groesse = t.enl ? 1 : 0;        /* Größenstufen über mittelgroß */
+            function e(k) { return S[k] || 0; }
+            var kampf = e("angriff");           /* gilt für alle Angriffe und KMB */
+            var groesse = e("gr"), xgr = e("gr_mod"), xkm = e("km");
 
             /* Attribute und Modifikatoren */
-            Q.st = W.st + xst + zs.st; Q.ge = W.ge + xge + zs.ge;
+            Q.st = W.st + e("st"); Q.ge = W.ge + e("ge");
             var st = Q.st_m = mod(Q.st), ge = Q.ge_m = mod(Q.ge);
             var ko = Q.ko_m = mod(W.ko), int = Q.in_m = mod(W["in"]), we = Q.we_m = mod(W.we), ch = Q.ch_m = mod(W.ch);
 
@@ -1151,29 +1137,29 @@
 
             /* Bewegung; Hast: +9 m, höchstens doppelte Grundbewegung */
             var bew = W.bew + Q.schnelle_bew;
-            if (t.has) bew += Math.min(W.hast_bew, bew);
-            if (zs.halb) bew = bew / 2;
+            if (e("bew_hast")) bew += Math.min(e("bew_hast"), bew);
+            if (e("halb")) bew = bew / 2;
             Q.bew = String(bew).replace(".", ",") + " m";
             Q.bew_f = felder(Math.floor(bew / 1.5));
 
             /* Reichweite: Speertanzstil nimmt die Reichweite, Speertanzreichweite gibt sie zurück (doppelt); groß: doppelt */
             Q.reichw = felder(1 + groesse);
             Q.reichw_st = felder(2 * (1 + groesse));
-            Q.init = ge + W.verb_init + zs.ini;
+            Q.init = ge + W.verb_init + e("ini");
             Q.init1 = Q.init + W.talisman;
 
             /* Abwehr */
             /* GE und Ausweichboni entfallen auf dem falschen Fuß und bei manchen Zuständen (GE-Malus bleibt) */
-            var ausw = ge + W.ausweichen + xhast + xdefr;
-            if (zs.ge_weg) ausw = Math.min(ge, 0);
-            var rk_basis = 10 + W.ablenkung + we + Q.moench_rk + xgr + zs.rk;
-            Q.rk = rk_basis + W.schildring + xmag + ausw;
+            var ausw = ge + W.ausweichen + e("ausweich");
+            if (e("ge_weg")) ausw = Math.min(ge, 0);
+            var rk_basis = 10 + W.ablenkung + we + Q.moench_rk + xgr + e("rk");
+            Q.rk = rk_basis + W.schildring + e("ruestung") + ausw;
             Q.ber = rk_basis + ausw;
-            Q.ff = rk_basis + W.schildring + xmag + Math.min(ge, 0);
-            Q.zaeh = rw[0] + ko + W.umhang + zs.rw;
-            Q.ref = rw[1] + ge + W.umhang + xhast + zs.rw;
-            Q.wille = rw[2] + we + W.umhang + zs.rw;
-            Q.tp_max = W.tp_max + zs.tp;
+            Q.ff = rk_basis + W.schildring + e("ruestung") + Math.min(ge, 0);
+            Q.zaeh = rw[0] + ko + W.umhang + e("rw");
+            Q.ref = rw[1] + ge + W.umhang + e("ref") + e("rw");
+            Q.wille = rw[2] + we + W.umhang + e("rw");
+            Q.tp_max = W.tp_max + e("tp");
             Q.tot = -W.ko;
 
             /* Angriff: Mönchsstufe zählt bei KMB und Schlaghagel als GAB */
@@ -1181,27 +1167,30 @@
             Q.kmb = gab_mt + st + xkm + kampf;
             Q.kmb_w = gab_mt + ge + W.waffenfokus + W.meisterhaft + xkm + kampf;
             Q.vg_kmv = W.vg_km - W.vg_groesse;   /* Berührungs-RK enthält die Größe schon mit umgekehrtem Vorzeichen */
-            Q.kmv = 10 + gab + st + we + Q.moench_rk + W.ablenkung + xkm + ausw + zs.rk + zs.kmv;
+            Q.kmv = 10 + gab + st + we + Q.moench_rk + W.ablenkung + xkm + ausw + e("rk") + e("kmv");
             Q.aoo = 1 + ge;
-            Q.atk = gab + ge + W.waffenfokus + W.meisterhaft + xgr + kampf + zs.nah;
-            Q.voll = reihe(Q.atk, gab, t.has ? 1 : 0);
+            Q.atk = gab + ge + W.waffenfokus + W.meisterhaft + xgr + kampf + e("nah");
+            Q.voll = reihe(Q.atk, gab, e("extra"));
             /* Schlaghagel: 1 Extra-Angriff, ab Mönch 8 ein weiterer mit −5, ab 15 noch einer mit −10 */
-            Q.hagel_a = gab_mt + W.hagel_malus + ge + W.waffenfokus + W.meisterhaft + xgr + kampf + zs.nah;
-            Q.hagel = reihe(Q.hagel_a, gab_mt, 1 + (t.has ? 1 : 0))
+            Q.hagel_a = gab_mt + W.hagel_malus + ge + W.waffenfokus + W.meisterhaft + xgr + kampf + e("nah");
+            Q.hagel = reihe(Q.hagel_a, gab_mt, 1 + e("extra"))
                 + (moench >= 8 ? " / " + z(Q.hagel_a - 5) : "") + (moench >= 15 ? " / " + z(Q.hagel_a - 10) : "");
-            Q.bogen = reihe(gab + ge + W.meisterhaft + xgr + kampf, gab, t.has ? 1 : 0);
-            Q.wl = reihe(gab + ge + xgr + kampf + zs.nah, gab, t.has ? 1 : 0);
+            Q.bogen = reihe(gab + ge + W.meisterhaft + xgr + kampf, gab, e("extra"));
+            Q.wl = reihe(gab + ge + xgr + kampf + e("nah"), gab, e("extra"));
 
             /* Schaden: zweihändig 1,5 × ST, im Schlaghagel einfache ST; Shillelagh zählt 2 Größen größer */
-            var xdmg = xmut + zs.schaden;
+            var xdmg = e("schaden");
             Q.st15 = Math.floor(st * 3 / 2);
-            Q.dmg = Q.st15 + W.waffenspez + xshi + xdmg;
-            Q.dmg_hagel = st + W.waffenspez + xshi + xdmg;
-            Q.wuerfel = groesser(W.w_speer, groesse + (t.shi ? 2 : 0));
-            Q.typ = t.shi ? W.typ_shi : W.typ_normal;
+            Q.dmg = Q.st15 + W.waffenspez + e("speer_schaden") + xdmg;
+            Q.dmg_hagel = st + W.waffenspez + e("speer_schaden") + xdmg;
+            Q.wuerfel = groesser(W.w_speer, groesse + e("speer_gr"));
+            Q.typ = S.speer_typ || W.typ_normal;
             /* Schadenstabelle: normal, vergrößert, Shillelagh, beides; übrige Schalter gelten mit */
             if (!ohne_tabelle) for (i = 0; i < 4; i++) {
-                var R = rechne({ enl: i % 2 == 1, shi: i >= 2, has: t.has, mag: t.mag, cou: t.cou, def: t.def, z: t.z }, true);
+                var t2 = {};
+                for (k in t) t2[k] = t[k];
+                t2.enl = i % 2; t2.shi = i >> 1;
+                var R = rechne(t2, true);
                 Q["tw" + i] = R.wuerfel; Q["td" + i] = R.dmg; Q["th" + i] = R.dmg_hagel; Q["tt" + i] = R.typ;
             }
             /* Bogen ohne ST; waffenloser Schlag des Mönchs: 1d6, alle 4 Stufen größer */
@@ -1216,22 +1205,36 @@
             Q.zauber_1_ges = W.zauber_1 + Q.zauber_1_we;
 
             /* Fertigkeiten: Ränge + Attribut + Klassenfertigkeit (ab 1 Rang) + Sonstiges */
-            var sonst = { "Überlebenskunst": W.naturgespuer, "Wissen (Natur)": W.naturgespuer,
-                          "Heimlichkeit": t.enl ? W.vg_heimlichkeit : 0, "Fliegen": t.enl ? W.vg_fliegen : 0 };
+            var sonst = { "Überlebenskunst": W.naturgespuer, "Wissen (Natur)": W.naturgespuer };
             sonst[W.wesenszug_fert] = W.familienbande;
             Q.raenge = 0;
             for (k = 0; k < W.fertigkeiten.length; k++) {
                 var f = W.fertigkeiten[k];
-                Q["sk" + k] = f[2] + Q[f[1] + "_m"] + (f[2] && ist_klassenfertigkeit(f[0]) ? 3 : 0) + (sonst[f[0]] || 0) + zs.fert;
+                Q["sk" + k] = f[2] + Q[f[1] + "_m"] + (f[2] && ist_klassenfertigkeit(f[0]) ? 3 : 0) + (sonst[f[0]] || 0) + e("sk:" + f[0]) + e("fert");
                 Q["r" + k] = f[2] || "–";
                 Q.raenge += f[2];
             }
             return Q;
         }
 
-        /* einmalig: Tabellen, Klassenzeile und Ankreuzkästchen erzeugen */
+        /* Klasse c an Element el setzen oder entfernen */
+        function klasse(el, c, an) {
+            var s = (" " + el.className + " ").replace(" " + c + " ", " ");
+            el.className = (an ? s + c : s).replace(/^\s+|\s+$/g, "");
+        }
+
+        /* einmalig: Schalter, Tabellen, Klassenzeile und Ankreuzkästchen erzeugen */
+        var IST_SCHALTER = {};
         function baue() {
             var h, i, j, f, kl, Q = rechne({});
+
+            for (h = "", i = 0; i < W.schalter.length; i++) {
+                f = W.schalter[i][0];
+                IST_SCHALTER[f] = true;
+                h += '<label class="tog" id="z-' + f + '" data-k="' + f + '"><input type="checkbox" class="hid" data-z="' + f + '">'
+                   + '<span class="dot"></span>' + W.schalter[i][1] + '</label>';
+            }
+            document.getElementById("schalter").insertAdjacentHTML("afterbegin", h);
 
             for (h = [], i = 0; i < W.klassen.length; i++) {
                 kl = W.klassen[i];
@@ -1249,7 +1252,7 @@
 
             var zust = ["normal", "vergrößert", "Shillelagh", "beides"];
             for (h = "", i = 0; i < 4; i++) {
-                h += '<tr data-row="' + i + '"><td>' + zust[i] + '</td>'
+                h += '<tr><td>' + zust[i] + '</td>'
                    + '<td class="r"><span data-q="tw' + i + '"></span><span data-q="+td' + i + '"></span></td>'
                    + '<td class="r"><span data-q="tw' + i + '"></span><span data-q="+th' + i + '"></span></td>'
                    + '<td><span data-q="tt' + i + '"></span></td></tr>';
@@ -1298,29 +1301,19 @@
 
         var Q0_CACHE = null;   /* Werte ohne Schalter und Zustände: ändern sich nie */
         function zeige() {
-            var t = {}, ids = ["enl", "shi", "has", "mag", "cou", "def"], i;
-            for (i = 0; i < ids.length; i++) t[ids[i]] = document.getElementById("t-" + ids[i]).checked;
-            /* Zustände: Schalter 0/1, Negative Stufen als Zahl; aktive Zeilen markieren und im Tab Kampf auflisten */
-            var zel = document.querySelectorAll("[data-z]"), akt = [];
-            t.z = {};
+            /* Schalter und Zustände: 0/1, Negative Stufen als Zahl; aktive markieren, aktive Zustände im Tab Kampf auflisten */
+            var t = {}, zel = document.querySelectorAll("[data-z]"), akt = [], i, id, m;
             for (i = 0; i < zel.length; i++) {
-                var id = zel[i].getAttribute("data-z");
-                var m = zel[i].type == "text" ? parseInt(zel[i].value, 10) || 0 : (zel[i].checked ? 1 : 0);
-                t.z[id] = m;
-                document.getElementById("z-" + id).className = m ? "an" : "";
-                if (m) akt.push(id == "neg" ? m + " neg. Stufe" + (m > 1 ? "n" : "") : zel[i].parentNode.parentNode.textContent);
+                id = zel[i].getAttribute("data-z");
+                m = t[id] = zel[i].type == "text" ? parseInt(zel[i].value, 10) || 0 : (zel[i].checked ? 1 : 0);
+                klasse(document.getElementById("z-" + id), "an", m);
+                if (m && !IST_SCHALTER[id]) akt.push(id == "neg" ? m + " neg. Stufe" + (m > 1 ? "n" : "") : zel[i].parentNode.parentNode.textContent);
             }
             document.getElementById("zaktiv").textContent = akt.length ? "Zustände: " + akt.join(", ") : "";
             var Q = rechne(t), Q0 = Q0_CACHE || (Q0_CACHE = rechne({}));
             /* jeden aktiven Schalter und Zustand einzeln durchrechnen: welche Werte hebt er, welche senkt er? */
             var einzeln = [], e1;
-            for (i = 0; i < ids.length; i++) if (t[ids[i]]) { e1 = {}; e1[ids[i]] = true; einzeln.push(rechne(e1, true)); }
-            for (id in t.z) if (t.z[id]) {
-                e1 = { z: {} };
-                for (var k2 in t.z) e1.z[k2] = 0;
-                e1.z[id] = t.z[id];
-                einzeln.push(rechne(e1, true));
-            }
+            for (id in t) if (t[id]) { e1 = {}; e1[id] = t[id]; einzeln.push(rechne(e1, true)); }
             function wirkung(n) {
                 var hoch = false, runter = false, j, a, b;
                 for (j = 0; j < einzeln.length; j++) {
@@ -1343,13 +1336,17 @@
                 els[i].textContent = v;
                 els[i].className = wirkung(n);
             }
-            /* Schalter-Zeilen in den Aufschlüsselungen: grün, Zelle rot wenn ihr Bonus negativ ist */
-            var sw = document.querySelectorAll('tr[class^="sw-"] td');
+            /* Schalter-Zeilen in den Aufschlüsselungen: nur bei aktivem Schalter, grün, Zelle rot wenn ihr Bonus negativ ist */
+            var sw = document.querySelectorAll("tr[data-sw]");
+            for (i = 0; i < sw.length; i++) sw[i].style.display = t[sw[i].getAttribute("data-sw")] ? "table-row" : "";
+            sw = document.querySelectorAll("tr[data-sw] td");
             for (i = 0; i < sw.length; i++) {
-                var q = sw[i].querySelector("[data-q]"), neg = false;
-                if (q) neg = zahl(Q[q.getAttribute("data-q").replace("+", "")]) < 0;
-                sw[i].className = sw[i].className.replace(/\s*\bneg\b/g, "") + (neg ? " neg" : "");
+                var q = sw[i].querySelector("[data-q]");
+                klasse(sw[i], "neg", q && zahl(Q[q.getAttribute("data-q").replace("+", "")]) < 0);
             }
+            /* Schadenstabelle: Zeile zum aktuellen Zustand markieren */
+            var dr = document.getElementById("dmgtab").rows;
+            for (i = 0; i < dr.length; i++) klasse(dr[i], "an", i == (t.enl ? 1 : 0) + (t.shi ? 2 : 0));
         }
 
         /* Zustand (TP, Schalter, Kästchen, Tab) im Browser merken; ohne Speicher geht es auch */
