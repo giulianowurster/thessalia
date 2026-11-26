@@ -1352,7 +1352,10 @@
             var p = document.querySelectorAll(".panel, .tabbtn"), i;
             TAB = n;
             for (i = 0; i < p.length; i++) klasse(p[i], "an", p[i].id == "p-" + n || p[i].getAttribute("data-tab") == n);
-            if (n == "wuerf") { passeHoehe(); starteTray(); }
+            if (n == "wuerf") {
+                if (!WTRAY.cv) wuerfelStart();   /* Würfelbilder erst beim ersten Öffnen laden */
+                passeHoehe(); starteTray();
+            }
         }
 
         /* Zustand (TP, Schalter, Kästchen, Tab) im Browser merken; ohne Speicher geht es auch */
@@ -1621,13 +1624,10 @@
                 else if (b.id == "wweg") { for (var j = 0; j < WTRAY.dice.length; j++) WTRAY.dice[j].scale = .99; quelle(true); starteTray(); }
             });
             window.addEventListener("resize", passeHoehe);
-            passeHoehe();
-            starteTray();
         }
 
         baue();
         lade();
-        wuerfelStart();
         tab(TAB);
         zeige();
         document.addEventListener("click", function (ev) {
