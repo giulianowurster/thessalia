@@ -334,16 +334,13 @@
 
         /* ---------- Fertigkeiten ---------- */
         .sk tr.no td { text-decoration: line-through; }
-        /* nur geübt ohne Ränge: standardmäßig ausgeblendet, ⤢ (#t-no) blendet ein */
-        .sk tr.no { display: none; }
-        #t-no:checked ~ .wrap .sk tr.no { display: table-row; }
-        /* Ränge-Spalte nur im ausgeklappten Zustand */
-        .sk td:nth-child(3) { display: none; }
-        #t-no:checked ~ .wrap .sk td:nth-child(3) { display: table-cell; }
-        .skr { display: none; }
-        #t-no:checked ~ .wrap .skr { display: block; }
+        /* nur geübt ohne Ränge und Ränge-Spalte: standardmäßig ausgeblendet, ⤢ (#t-no, Klasse alle-fert am body) blendet ein */
+        .sk tr.no, .sk td:nth-child(3), .skr { display: none; }
+        .alle-fert .sk tr.no { display: table-row; }
+        .alle-fert .sk td:nth-child(3) { display: table-cell; }
+        .alle-fert .skr { display: block; }
         .ex { cursor: pointer; margin-left: 6px; padding: 0 4px; border-radius: 4px; }
-        #t-no:checked ~ .wrap .ex { background: var(--jade-soft); }
+        .alle-fert label.ex { background: var(--jade-soft); }
         .sk .cs { color: var(--jade); font-weight: 600; }
 
         /* ---------- Tabs ---------- */
@@ -381,22 +378,10 @@
         .tog.an { border-color: var(--jade); background: var(--jade-soft); color: var(--jade); }
         .tog.an .dot { background: currentColor; }
 
-        /* versteckte Checkboxen/Radios; Tabs */
+        /* versteckte Checkboxen; Tabs (Klasse "an" setzt das Skript; im Druck alle Panels außer no-print) */
         .hid { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-        @media screen {
-            #p-tal, #p-zust, #p-wuerf { display: none; }
-            #r-tal:checked ~ .wrap #p-tal, #r-zust:checked ~ .wrap #p-zust, #r-wuerf:checked ~ .wrap #p-wuerf { display: grid; }
-            #r-tal:checked ~ .wrap #p-kampf, #r-zust:checked ~ .wrap #p-kampf, #r-wuerf:checked ~ .wrap #p-kampf { display: none; }
-            #r-kampf:checked ~ .wrap #tab-kampf,
-            #r-tal:checked ~ .wrap #tab-tal,
-            #r-zust:checked ~ .wrap #tab-zust,
-            #r-wuerf:checked ~ .wrap #tab-wuerf {
-                color: var(--jade);
-                background: var(--panel);
-                border-color: var(--line);
-                border-bottom: 1.5px solid var(--panel);
-            }
-        }
+        @media screen { .panel:not(.an) { display: none; } }
+        .tabs .tabbtn.an { color: var(--jade); background: var(--panel); border-color: var(--line); border-bottom: 1.5px solid var(--panel); }
 
         /* von Schaltern geänderte Werte (setzt das Skript) */
         /* Wirkung von Schaltern und Zuständen: nur positiv = grün, nur negativ = rot, beides = ocker */
@@ -414,7 +399,7 @@
             font: 600 13px var(--f-num); text-align: center; color: var(--ink); background: var(--panel);
         }
         .zs tr.an td { background: var(--ochre-soft); }
-        .state .zak { color: var(--ochre); font-weight: 600; cursor: pointer; }
+        .state .zak { color: var(--ochre); font-weight: 600; cursor: pointer; padding: 0; }
 
         /* ---------- Würfeln ---------- */
         .wbtn {
@@ -447,11 +432,6 @@
 </head>
 
 <body>
-    <input type="radio" name="tabsel" id="r-kampf" class="hid" checked="">
-    <input type="radio" name="tabsel" id="r-tal" class="hid">
-    <input type="radio" name="tabsel" id="r-zust" class="hid">
-    <input type="radio" name="tabsel" id="r-wuerf" class="hid">
-    <input type="checkbox" id="t-no" class="hid">
     <div class="wrap">
 
         <header>
@@ -501,15 +481,15 @@
         </header>
 
         <div class="tabs no-print">
-            <label for="r-kampf" id="tab-kampf" class="tabbtn">Kampf</label>
-            <label for="r-tal" id="tab-tal" class="tabbtn">Talente &amp; Klassenmerkmale</label>
-            <label for="r-zust" id="tab-zust" class="tabbtn">Zustände</label>
-            <label for="r-wuerf" id="tab-wuerf" class="tabbtn">Würfeln</label>
+            <button type="button" data-tab="kampf" id="tab-kampf" class="tabbtn">Kampf</button>
+            <button type="button" data-tab="tal" id="tab-tal" class="tabbtn">Talente &amp; Klassenmerkmale</button>
+            <button type="button" data-tab="zust" id="tab-zust" class="tabbtn">Zustände</button>
+            <button type="button" data-tab="wuerf" id="tab-wuerf" class="tabbtn">Würfeln</button>
         </div>
 
         <div class="panel" id="p-kampf">
             <div class="state no-print" id="schalter">
-                <label class="zak" for="r-zust" id="zaktiv"></label>
+                <button type="button" class="zak" data-tab="zust" id="zaktiv"></button>
             </div>
 
             <div class="grid">
@@ -770,6 +750,7 @@
                 <!-- ========== FERTIGKEITEN ========== -->
                 <div class="col">
                     <section>
+                        <input type="checkbox" id="t-no" class="hid">
                         <h2>Fertigkeiten <label for="t-no" class="ex no-print">⤢</label></h2>
                         <div class="tbl">
                             <table class="sk">
@@ -1303,6 +1284,7 @@
         function zeige() {
             /* Schalter und Zustände: 0/1, Negative Stufen als Zahl; aktive markieren, aktive Zustände im Tab Kampf auflisten */
             var t = {}, zel = document.querySelectorAll("[data-z]"), akt = [], i, id, m;
+            klasse(document.body, "alle-fert", document.getElementById("t-no").checked);
             for (i = 0; i < zel.length; i++) {
                 id = zel[i].getAttribute("data-z");
                 m = t[id] = zel[i].type == "text" ? parseInt(zel[i].value, 10) || 0 : (zel[i].checked ? 1 : 0);
@@ -1349,22 +1331,53 @@
             for (i = 0; i < dr.length; i++) klasse(dr[i], "an", i == (t.enl ? 1 : 0) + (t.shi ? 2 : 0));
         }
 
+        /* Tabs: Panel p-<name> zeigen, Knopf markieren */
+        var TAB = "kampf";
+        function tab(n) {
+            var p = document.querySelectorAll(".panel, .tabbtn"), i;
+            TAB = n;
+            for (i = 0; i < p.length; i++) klasse(p[i], "an", p[i].id == "p-" + n || p[i].getAttribute("data-tab") == n);
+            if (n == "wuerf") { passeHoehe(); starteTray(); }
+        }
+
         /* Zustand (TP, Schalter, Kästchen, Tab) im Browser merken; ohne Speicher geht es auch */
-        var SPEICHER = "thessalia9";
+        var SPEICHER = "thessalia";
+        /* Eingabefelder mit Schlüssel: id, data-z oder Kästchengruppe (data-n) mit Nummer */
+        function eingaben() {
+            var e = document.getElementsByTagName("input"), r = [], n = {}, i, k, g;
+            for (i = 0; i < e.length; i++) {
+                g = e[i].parentNode.getAttribute("data-n");
+                k = e[i].id || e[i].getAttribute("data-z") || (g && g + "." + (n[g] = (n[g] || 0) + 1));
+                if (k) r.push([k, e[i]]);
+            }
+            return r;
+        }
         function speichere() {
-            var e = document.getElementsByTagName("input"), s = [], i;
-            for (i = 0; i < e.length; i++) s.push(e[i].type == "text" ? e[i].value : e[i].checked);
+            var L = eingaben(), s = { tab: TAB }, i;
+            for (i = 0; i < L.length; i++) s[L[i][0]] = L[i][1].type == "text" ? L[i][1].value : L[i][1].checked;
             try { localStorage.setItem(SPEICHER, JSON.stringify(s)); } catch (x) {}
         }
         function lade() {
-            var e = document.getElementsByTagName("input"), s = null, i;
-            try { s = JSON.parse(localStorage.getItem(SPEICHER)); } catch (x) {}
-            /* ältere Speicherstände ohne den Würfel-Tab: Platz für dessen Radio einfügen */
-            if (s && s.length == e.length - 1) for (i = 0; i < e.length; i++) if (e[i].id == "r-wuerf") { s.splice(i, 0, false); break; }
-            if (!s || s.length != e.length) return;
-            for (i = 0; i < e.length; i++) {
-                if (e[i].type == "text") e[i].value = s[i]; else e[i].checked = s[i];
+            var L = eingaben(), s = null, i, el;
+            try { s = JSON.parse(localStorage.getItem(SPEICHER)) || altstand(L); } catch (x) {}
+            if (!s) return;
+            for (i = 0; i < L.length; i++) if (L[i][0] in s) {
+                el = L[i][1];
+                if (el.type == "text") el.value = s[L[i][0]]; else el.checked = s[L[i][0]];
             }
+            if (s.tab) TAB = s.tab;
+        }
+        /* Speicherstand bis Version 9: Liste in der Reihenfolge der damaligen Eingabefelder
+           (4 Tab-Radios, Schalter, ⤢, TP, dann Kästchen und Zustände wie heute) */
+        function altstand(L) {
+            var a = JSON.parse(localStorage.getItem("thessalia9")), tabs = ["kampf", "tal", "zust", "wuerf"], k = [], s = {}, i;
+            for (i = 0; i < W.schalter.length; i++) k.push(W.schalter[i][0]);
+            k.push("t-no", "hp");
+            for (i = 0; i < L.length; i++) if (!IST_SCHALTER[L[i][0]] && L[i][0] != "t-no" && L[i][0] != "hp") k.push(L[i][0]);
+            if (!a || a.length != tabs.length + k.length) return null;
+            for (i = 0; i < tabs.length; i++) if (a[i]) s.tab = tabs[i];
+            for (i = 0; i < k.length; i++) s[k[i]] = a[tabs.length + i];
+            return s;
         }
 
         /* ==========================================================================
@@ -1520,7 +1533,7 @@
 
         function bild(t) {
             var T = WTRAY;
-            if (!document.getElementById("r-wuerf").checked) { T.laeuft = false; T.last = -1; return; }
+            if (TAB != "wuerf") { T.laeuft = false; T.last = -1; return; }
             var bw = T.cv.parentNode.clientWidth, bh = T.cv.parentNode.clientHeight;
             if (bw != T.w || bh != T.h) {
                 T.w = bw; T.h = bh; T.dpr = window.devicePixelRatio || 1;
@@ -1561,7 +1574,7 @@
         /* Würfel-Tab füllt den Platz bis zum unteren Fensterrand, damit der Inhalt senkrecht mittig steht */
         function passeHoehe() {
             var el = document.querySelector("#p-wuerf > div");
-            if (!document.getElementById("r-wuerf").checked) return;
+            if (TAB != "wuerf") return;
             el.style.minHeight = "0";
             var oben = el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop);
             var unten = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
@@ -1592,7 +1605,6 @@
                 else if (b.id == "wlos") rolle(WTRAY.dice.slice());
                 else if (b.id == "wweg") { for (var j = 0; j < WTRAY.dice.length; j++) WTRAY.dice[j].scale = .99; quelle(true); starteTray(); }
             });
-            document.getElementById("r-wuerf").addEventListener("change", function () { passeHoehe(); starteTray(); });
             window.addEventListener("resize", passeHoehe);
             passeHoehe();
             starteTray();
@@ -1601,7 +1613,12 @@
         baue();
         lade();
         wuerfelStart();
+        tab(TAB);
         zeige();
+        document.addEventListener("click", function (ev) {
+            for (var b = ev.target; b && b.getAttribute; b = b.parentNode)
+                if (b.getAttribute("data-tab")) { tab(b.getAttribute("data-tab")); speichere(); return; }
+        });
         document.addEventListener("change", function () { zeige(); speichere(); });
         document.addEventListener("input", function () { zeige(); speichere(); });
         document.getElementById("tages").addEventListener("reset", function () {
