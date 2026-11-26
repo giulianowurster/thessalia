@@ -100,6 +100,43 @@
                 ["Zauberkunde", "in", 1, 1]
             ],
 
+            /* Regel-Links (d20pfsrd): Name in Talenten, Klassenmerkmalen und Zuständen -> Pfad. Zustände ohne Eintrag
+               verlinken über ihren englischen Namen auf gamemastering/conditions/#name */
+            srd_basis: "https://www.d20pfsrd.com/",
+            srd: {
+                "Waffenfinesse": "feats/combat-feats/weapon-finesse-combat/",
+                "Speertanzspirale": "feats/combat-feats/spear-dancing-spiral-combat/",
+                "Verbesserte Initiative": "feats/combat-feats/improved-initiative-combat/",
+                "Waffenspezialisierung": "feats/combat-feats/weapon-specialization-combat/",
+                "Abhärtung": "feats/general-feats/toughness/",
+                "Waffenfokus": "feats/combat-feats/weapon-focus-combat/",
+                "Kampf mit zwei Waffen": "feats/combat-feats/two-weapon-fighting-combat/",
+                "Ausweichen": "feats/combat-feats/dodge-combat/",
+                "Speertanzstil": "feats/combat-feats/spear-dancing-style-combat-style/",
+                "Speertanzreichweite": "feats/combat-feats/spear-dancing-reach-combat/",
+                "Verbesserter waffenloser Schlag": "feats/combat-feats/improved-unarmed-strike-combat/",
+                "Betäubender Schlag": "feats/combat-feats/stunning-fist-combat/",
+                "Kampfreflexe": "feats/combat-feats/combat-reflexes-combat/",
+                "Geschosse abwehren": "feats/combat-feats/deflect-arrows-combat/",
+                "Familienbande": "?s=Family+Ties",
+                "Ausgeglichenes Schreiten": "classes/core-classes/fighter/archetypes/paizo-fighter-archetypes/spear-fighter-fighter-archetype/#balanced_stride_ex",
+                "Speerparade": "classes/core-classes/fighter/archetypes/paizo-fighter-archetypes/spear-fighter-fighter-archetype/#spear_parry_ex",
+                "RK-Bonus": "classes/core-classes/monk/#ac_bonus_ex",
+                "Schlaghagel": "classes/core-classes/monk/#flurry_of_blows_ex",
+                "Entrinnen": "classes/core-classes/monk/#evasion_ex",
+                "Schnelle Bewegung": "classes/core-classes/monk/#fast_movement_ex",
+                "Manövertraining": "classes/core-classes/monk/#maneuver_training_ex",
+                "Ruhiger Geist": "classes/core-classes/monk/#still_mind_ex",
+                "Ki-Vorrat": "classes/core-classes/monk/#ki_pool_su",
+                "Langsamer Fall": "classes/core-classes/monk/#slow_fall_ex",
+                "Vergrößern (Su)": "classes/core-classes/cleric/domains/paizo-domains/plant-domain/growth/",
+                "Zauber": "classes/core-classes/druid/#spells",
+                "Naturgespür": "classes/core-classes/druid/#nature_sense_ex",
+                "Tierempathie": "classes/core-classes/druid/#wild_empathy_ex",
+                "Druidisch": "classes/core-classes/druid/#bonus_languages",
+                "Negative Stufen": "gamemastering/special-abilities/#energy_drain_and_negative_levels"
+            },
+
             /* Schalter (Tab Kampf): Kennung, Name (kurz: in Aufschlüsselungen), Bonustyp, Wirkung. Werte als Zahl oder Name eines Werts oben.
                Wirkung wie bei Zuständen, dazu: gr (Größenstufen: Reichweite, Würfel), gr_mod (Größenmod. auf Angriff und RK),
                km (KMB und KMV), ausweich (RK, Berührung, KMV), ruestung, ref, extra (Angriffe im vollen Angriff),
@@ -326,6 +363,8 @@
         .feat th { border: 0; padding: 0; text-transform: none; letter-spacing: 0; font-weight: 400; }
         .feat tbody + tbody th h3 { margin-top: 16px; }
         .feat b { font-weight: 600; }
+        a.srd { color: inherit; text-decoration: none; }
+        a.srd:hover { color: var(--jade); text-decoration: underline; }
 
         /* ---------- Liste (Herkunft) ---------- */
         .cf { margin: 0; padding: 0; list-style: none; }
@@ -1185,7 +1224,13 @@
             el.className = (an ? s + c : s).replace(/^\s+|\s+$/g, "");
         }
 
-        /* einmalig: Schalter, Tabellen, Klassenzeile und Ankreuzkästchen erzeugen */
+        /* Name als Link auf die Regelseite (W.srd), sonst unverändert */
+        function srd(name, pfad) {
+            pfad = W.srd[name] || pfad;
+            return pfad ? '<a class="srd" target="_blank" rel="noopener" href="' + W.srd_basis + pfad + '">' + name + '</a>' : name;
+        }
+
+        /* einmalig: Schalter, Tabellen, Klassenzeile, Ankreuzkästchen und Regel-Links erzeugen */
         var IST_SCHALTER = {};
         function baue() {
             var h, i, j, f, kl, Q = rechne({});
@@ -1232,10 +1277,13 @@
                 zh[j] += '<tr id="z-' + zu[0] + '"><td><label>'
                     + (zu[0] == "neg" ? '<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-z="neg">'
                                       : '<span class="boxes"><input type="checkbox" data-z="' + zu[0] + '"></span>')
-                    + zu[1] + '</label> <small class="muted">' + zu[2] + '</small></td><td class="s">' + w.join(", ") + '</td></tr>';
+                    + srd(zu[1], "gamemastering/conditions/#" + zu[2].replace(/ /g, "_")) + '</label> <small class="muted">' + zu[2] + '</small></td><td class="s">' + w.join(", ") + '</td></tr>';
             }
             document.getElementById("zs1").innerHTML = zh[0];
             document.getElementById("zs2").innerHTML = zh[1];
+
+            var tn = document.querySelectorAll(".feat b");
+            for (i = 0; i < tn.length; i++) tn[i].innerHTML = srd(tn[i].innerHTML);
 
             var bx = document.querySelectorAll("[data-n]");
             for (i = 0; i < bx.length; i++) {
