@@ -49,7 +49,7 @@
             bew: 9,
 
             /* Zauber (Druide 1): Plätze laut Klassentabelle */
-            orisons: 3, zauber_1: 1, domaene: 1,
+            orisons: 3, zauber_1: 1, domaene: 1, zauber_1_name: "Shillelagh", domaene_name: "Pers. vergrößern",
 
             /* Werte der Schalter (Wirkung unten in "schalter") */
             vg_st: 2, vg_ge: -2, vg_groesse: -1, vg_km: 1, vg_heimlichkeit: -4, vg_fliegen: -2,
@@ -58,7 +58,7 @@
             magierruestung: 4, mut: 2, def_angriff: -4, def_rk_basis: 2, def_akro_raenge: 3, def_akro_bonus: 1,
 
             /* Waffen: Würfel bei mittlerer Größe */
-            w_speer: "1d10", typ_normal: "S/P", typ_shi: "W", krit: "19–20 / ×2",
+            waffe: "Tepoztopilli", w_speer: "1d10", typ_normal: "S/P", typ_shi: "W", krit: "19–20 / ×2",
             w_bogen: "1d6", krit_bogen: "×3", krit_waffenlos: "×2",
 
             /* Fertigkeiten: Name, Attribut, Ränge, nur geübt, Zusatz (Klassenfertigkeit kommt aus den Klassen) */
@@ -237,7 +237,21 @@
         td, th { padding: 2px 4px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
         th { font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
         td.r, th.r { text-align: right; }
+        td.c, th.c { text-align: center; }
         .tbl { overflow-x: auto; }
+        /* Zaubertabelle: Grad und SG schmal und mittig; Plätze-Überschrift auf der Achse von Krit/Typ (letzte 11 %,
+           wie table.ac4), Einträge rechtsbündig über die letzten beiden Spalten */
+        table.zt { table-layout: fixed; }
+        /* Name: Wert-Liste mit Tabstopp nach dem Doppelpunkt */
+        table.kv td { border: 0; padding: 0 8px 0 0; }
+        table.kv td:first-child { white-space: nowrap; }
+        table.zt th { text-align: center; white-space: nowrap; }
+        table.zt th:nth-child(1) { width: 15%; } table.zt th:nth-child(2) { width: 9%; } table.zt th:nth-child(4) { width: 11%; }
+        table.zt td { text-align: center; white-space: nowrap; }
+        table.zt td:first-child, table.zt th:first-child { padding-left: 0; }
+        table.zt td:last-child { text-align: right; }
+        /* breiter als die Spalte: negative Ränder halten die Überschrift trotzdem mittig */
+        table.zt th:last-child span { display: inline-block; margin: 0 -3em; }
 
         /* ---------- Kopfbereich: Name, Werte-Kästchen, TP ---------- */
         header {
@@ -296,7 +310,6 @@
         .bx .x { text-align: center; margin-top: auto; font-size: 11.5px; color: var(--muted); }
         /* GAB-Kästchen: Klassenaufteilung bricht bei Platzmangel in eine unsichtbare zweite Zeile um, fällt also weg */
         .bx .kx { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; height: 15px; overflow: hidden; }
-        .bx .kn { font-family: var(--f-num); font-weight: 400; letter-spacing: 0; }
         /* Reihe mit zwei Kästchen: je 1/3 breit, mittig */
         .big.zwei { grid-template-columns: repeat(2, calc((100% - 12px) / 3)); justify-content: center; }
         .brk { font-size: 12px; color: var(--muted); line-height: 1.35; }
@@ -310,15 +323,16 @@
         /* RK-Tabelle: feste Spaltenbreiten, damit ein-/ausgeblendete Zeilen die Bonus-Spalte nicht verschieben */
         .brk .rkac { table-layout: fixed; }
         .brk .rkac th:first-child { width: 78px; }
-        .brk .rkac th.r { width: 42px; }
+        .brk .rkac th:nth-child(n+3) { width: 42px; }
         .brk .rkkm { table-layout: fixed; }
         .brk .rkkm th:first-child { width: 78px; }
         .brk .rkkm td { white-space: nowrap; }
         .brk table + table { margin-top: 12px; }
         /* Angriff: Aufschlüsselung in denselben Spalten wie „Schaden nach Zustand“ */
         table.ac4 { table-layout: fixed; }
-        table.ac4 th:nth-child(1) { width: 29%; } table.ac4 th:nth-child(2) { width: 33%; }
-        table.ac4 th:nth-child(3) { width: 27%; } table.ac4 th:nth-child(4) { width: 11%; }
+        /* Spaltenbreiten aus der ersten Zeile (Kopf oder, ohne Kopf, erste Datenzeile) */
+        table.ac4 tr:first-child > :nth-child(1) { width: 27%; } table.ac4 tr:first-child > :nth-child(2) { width: 27%; }
+        table.ac4 tr:first-child > :nth-child(3) { width: 35%; } table.ac4 tr:first-child > :nth-child(4) { width: 11%; }
         table.ac4 td { white-space: nowrap; }
         .brk .rk td, .brk .rk th { padding: 1px 4px; }
         .brk .rk th { white-space: nowrap; }
@@ -552,8 +566,8 @@
                         </div>
                         <details class="brk">
                             <summary>Aufschlüsselung</summary>
-                            <table class="rk rkac"><thead><tr><th>Typ</th><th>Bonus</th><th class="r">Ber.</th><th class="r">Fl. F.</th></tr></thead><tbody data-terme="rk" data-haken="ber,ff"></tbody></table>
-                            Ausweichboni stapeln untereinander. Defensiv kämpfen: <span data-q="+def_rk_basis"></span><span data-wenn="def_akro_ok">, <span data-q="+def_akro_bonus"></span> durch Akrobatik ≥<span data-q="def_akro_raenge"></span></span>.</details>
+                            <table class="rk rkac"><thead><tr><th>Typ</th><th>Bonus</th><th>Ber.</th><th>Fl. F.</th></tr></thead><tbody data-terme="rk" data-haken="ber,ff"></tbody></table>
+                            Ausweichboni stapeln untereinander.<br>Defensiv kämpfen: <span data-q="+def_rk_basis"></span><span data-wenn="def_akro_ok">, <span data-q="+def_akro_bonus"></span> durch Akrobatik ≥<span data-q="def_akro_raenge"></span></span>.</details>
 
                         <h3>Rettungswürfe</h3>
                         <div class="big">
@@ -604,9 +618,9 @@
                                 <div class="trow"><span>Betäubender Schlag</span><span class="boxes" data-n="betaeub"></span></div>
                                 <div class="trow"><span>Vergrößern <small class="muted">1 Runde</small></span><span class="boxes" data-n="vergr_tag"></span></div>
                                 <div class="trow"><span>Stirnreif d. u. Entschlossenheit</span><span class="boxes" data-n="stirnband"></span></div>
-                                <div class="trow"><span>Shillelagh <small class="muted">1 min</small></span><span class="boxes" data-n="zauber_1_ges"></span></div>
+                                <div class="trow"><span><span data-q="zauber_1_name"></span> <small class="muted">1 min</small></span><span class="boxes" data-n="zauber_1_ges"></span></div>
                                 <div class="trow"><span>Perle der Macht</span><span class="boxes" data-n="perle"></span></div>
-                                <div class="trow"><span>Person vergrößern <small class="muted">1 min</small></span><span class="boxes" data-n="domaene"></span></div>
+                                <div class="trow"><span><span data-q="domaene_name"></span> <small class="muted">1 min</small></span><span class="boxes" data-n="domaene"></span></div>
                                 <div class="trow"><span>Mächtiger Talisman (Gefahrengespür)</span><span class="boxes" data-n="talisman_tag"></span></div>
                             </div>
                         </form>
@@ -617,11 +631,11 @@
                         <div class="swift">
                             Alle diese Optionen konkurrieren um dieselbe Aktion:
                             <ul>
-                                <li><b>Vergrößern (Su)</b>, 1 Runde</li>
+                                <li><b>Vergrößern</b></li>
                                 <li><b>Ki</b>: Extra-Angriff im Schlaghagel / <span data-q="+ki_rk"></span> RK / <span data-q="+ki_bew"></span> m</li>
                                 <li><b>Speertanzreichweite</b></li>
                                 <li><b>Speertanzstil einnehmen</b> (1. Runde)</li>
-                                <li><b>Speerparade</b> und <b>Stirnband</b> (Furcht) als sofortige Aktion verbrauchen die nächste schnelle Aktion</li>
+                                <li><b>Speerparade</b> und <b>Stirnreif</b> als sofortige Aktion verbrauchen die nächste schnelle Aktion</li>
                             </ul>
                         </div>
                     </section>
@@ -633,7 +647,7 @@
                         <h2>Angriff</h2>
                         <div class="big zwei">
                             <div class="bx">
-                                <div class="k kx"><span>GAB</span><span class="kn"><span data-q="gab_x"></span></span></div>
+                                <div class="k kx"><span>GAB</span><span data-q="gab_x"></span></div>
                                 <div class="v"><span data-q="+gab"></span></div>
                             </div>
                             <div class="bx">
@@ -642,8 +656,9 @@
                             </div>
                         </div>
 
+                        <h3><span data-q="waffe"></span></h3>
                         <div class="atk">
-                            <div class="line"><span class="dmg">Tepoztopilli, Einzelangriff</span><span class="dmg"><span data-q="+atk"></span></span>
+                            <div class="line"><span class="dmg">Einzelangriff</span><span class="dmg"><span data-q="+atk"></span></span>
                             </div>
                             <div class="line"><span class="dmg">Voller Angriff</span><span class="dmg"><span data-q="voll"></span></span>
                             </div>
@@ -665,9 +680,9 @@
                                 <thead>
                                     <tr>
                                         <th>Zustand</th>
-                                        <th class="r">Einzeln (1,5× ST)</th>
-                                        <th class="r">Schlaghagel</th>
-                                        <th>Typ</th>
+                                        <th class="c">Einzeln</th>
+                                        <th class="c">v. Angriff</th>
+                                        <th class="c">Typ</th>
                                     </tr>
                                 </thead>
                                 <tbody class="n" id="dmgtab"></tbody>
@@ -675,30 +690,37 @@
                         </div>
                         <details class="brk">
                             <summary>Aufschlüsselung</summary>
-                            <table class="rk ac4"><thead><tr><th>Angriffswurf</th><th class="r">Einzeln</th><th class="r">Schlaghagel</th><th></th></tr></thead><tbody data-terme="atk,hagel_a"></tbody></table>
-                            <table class="rk ac4"><thead><tr><th>Schaden</th><th class="r">Einzeln</th><th class="r">Schlaghagel</th><th></th></tr></thead><tbody data-terme="dmg,dmg_hagel"></tbody></table>
-                            Shillelagh: Würfel 2 Größen größer, stapelt mit Vergrößern; +1 ersetzt meisterhaft beim Angriff<br>Hast und Ki: je +1 Angriff im Schlaghagel, beide stapeln (<a href="https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9qk0" target="_blank" rel="noopener">Paizo-FAQ</a>)</details>
+                            <table class="ck ac4"><thead><tr><th>Angriffswurf</th><th>Einzeln</th><th>Schlaghagel</th><th></th></tr></thead><tbody data-terme="atk,hagel_a"></tbody></table>
+                            <table class="ck ac4"><thead><tr><th>Schaden</th><th>Einzeln</th><th>Schlaghagel</th><th></th></tr></thead><tbody data-terme="dmg,dmg_hagel"></tbody></table>
+                            Hast und Ki: je +1 Angriff im Schlaghagel, beide stapeln (<a href="https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9qk0" target="_blank" rel="noopener">Paizo-FAQ</a>)</details>
 
                         <h3>Weitere Angriffe</h3>
                         <div class="tbl">
-                            <table>
+                            <table class="ac4">
+                                <thead>
+                                    <tr>
+                                        <th>Waffe</th>
+                                        <th class="c">Angriff</th>
+                                        <th class="c">Schaden</th>
+                                        <th class="c">Krit</th>
+                                    </tr>
+                                </thead>
                                 <tbody>
                                     <tr>
-                                        <td>Kurzbogen <small class="muted">(meisterhaft)</small></td>
-                                        <td class="r n"><span data-q="bogen"></span></td>
-                                        <td class="r n"><span data-q="bogen_dmg"></span></td>
-                                        <td class="n"><span data-q="krit_bogen"></span></td>
+                                        <td>meist. Kurzbogen</td>
+                                        <td class="c n"><span data-q="bogen"></span></td>
+                                        <td class="c n"><span data-q="bogen_dmg"></span></td>
+                                        <td class="c n"><span data-q="krit_bogen"></span></td>
                                     </tr>
                                     <tr>
                                         <td>Waffenloser Schlag</td>
-                                        <td class="r n"><span data-q="wl"></span></td>
-                                        <td class="r n"><span data-q="w_waffenlos"></span><span data-q="+wl_dmg"></span></td>
-                                        <td class="n"><span data-q="krit_waffenlos"></span></td>
+                                        <td class="c n"><span data-q="wl"></span></td>
+                                        <td class="c n"><span data-q="w_waffenlos"></span><span data-q="+wl_dmg"></span></td>
+                                        <td class="c n"><span data-q="krit_waffenlos"></span></td>
                                     </tr>
                                     <tr>
                                         <td>Betäubender Schlag</td>
-                                        <td class="r n" colspan="2">SG <span data-q="sg_betaeub"></span></td>
-                                        <td></td>
+                                        <td class="c n" colspan="3">SG <span data-q="sg_betaeub"></span></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -708,29 +730,41 @@
                     <section>
                         <h2>Zauber · Druide <span data-q="druide"></span></h2>
                         <div class="tbl">
-                            <table>
+                            <table class="zt">
                                 <thead>
                                     <tr>
                                         <th>Grad</th>
-                                        <th class="r">SG</th>
-                                        <th>Plätze</th>
+                                        <th>SG</th>
+                                        <th></th>
+                                        <th><span>Plätze</span></th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
+                                        <td>Domäne</td>
+                                        <td><span data-q="sg1"></span></td>
+                                        <td colspan="2"><span data-q="domaene"></span>× <span data-q="domaene_name"></span></td>
+                                    </tr>
+                                    <tr>
                                         <td>0</td>
-                                        <td class="r"><span data-q="sg0"></span></td>
-                                        <td><span data-q="orisons"></span> Orisons (beliebig oft)</td>
+                                        <td><span data-q="sg0"></span></td>
+                                        <td colspan="2"><span data-q="orisons"></span> Orisons</td>
                                     </tr>
                                     <tr>
                                         <td>1</td>
-                                        <td class="r"><span data-q="sg1"></span></td>
-                                        <td><span data-q="zauber_1_ges"></span>× Shillelagh (<span data-q="zauber_1"></span> + <span data-q="zauber_1_we"></span> Bonus durch WE) + <span data-q="perle"></span> Perle · Domäne: Person vergrößern</td>
+                                        <td><span data-q="sg1"></span></td>
+                                        <td colspan="2"><span data-q="zauber_1_ges"></span>× <span data-q="zauber_1_name"></span></td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div class="brk" style="margin-top:4px">ZS <span data-q="druide"></span> · Spontan: vorbereiteten Zauber in <i>Naturverbündeten herbeizaubern</i> umwandeln</div>
+                        <details class="brk">
+                            <summary>Aufschlüsselung</summary>
+                            <table class="kv">
+                                <tr><td>Orisons:</td><td>beliebig oft</td></tr>
+                                <tr><td>1. Grad:</td><td><span data-q="zauber_1"></span>, <span data-q="+zauber_1_we"></span>(WE), <span data-q="+perle"></span> Perle</td></tr>
+                                <tr><td>Spontan:</td><td>vorbereiteten Zauber in <i>Naturverbündeten herbeizaubern</i> umwandeln</td></tr>
+                            </table></details>
                     </section>
                 </div>
 
@@ -770,7 +804,7 @@
                                 </tr>
                                 <tr>
                                     <td>Stufe 3</td>
-                                    <td><b>Speertanzspirale</b> <span>Finesse mit Tepoztopilli; Kampfstab-Talente und -Fähigkeiten nutzbar</span></td>
+                                    <td><b>Speertanzspirale</b> <span>Finesse mit <span data-q="waffe"></span>; Kampfstab-Talente und -Fähigkeiten nutzbar</span></td>
                                 </tr>
                                 <tr>
                                     <td>Stufe 5</td>
@@ -778,7 +812,7 @@
                                 </tr>
                                 <tr>
                                     <td>Stufe 7</td>
-                                    <td><b>Waffenspezialisierung</b> (Tepoztopilli) <span><span data-q="+waffenspez"></span> Schaden</span></td>
+                                    <td><b>Waffenspezialisierung</b> (<span data-q="waffe"></span>) <span><span data-q="+waffenspez"></span> Schaden</span></td>
                                 </tr>
                                 <tr>
                                     <td>Stufe 9</td>
@@ -792,7 +826,7 @@
                                 </tr>
                                 <tr>
                                     <td>Mensch</td>
-                                    <td><b>Waffenfokus</b> (Tepoztopilli) <span><span data-q="+waffenfokus"></span> Angriff</span></td>
+                                    <td><b>Waffenfokus</b> (<span data-q="waffe"></span>) <span><span data-q="+waffenfokus"></span> Angriff</span></td>
                                 </tr>
                                 <tr>
                                     <td>Krieger 1</td>
@@ -909,7 +943,7 @@
                                 </tr>
                                 <tr>
                                     <td>Druide 1</td>
-                                    <td><b>Zauber</b> <span>siehe Zauber; Domänenplatz: Person vergrößern</span></td>
+                                    <td><b>Zauber</b> <span>siehe Zauber; Domänenplatz: <span data-q="domaene_name"></span></span></td>
                                 </tr>
                                 <tr>
                                     <td>Druide 1</td>
@@ -1109,7 +1143,7 @@
                 fp += Math.max(1, kl.fp + int) * kl.stufe;
                 gab_x.push(kl.name.charAt(0) + gab_von(kl));
             }
-            Q.stufe = stufe; Q.gab = gab; Q.gab_x = gab_x.join(" · ");
+            Q.stufe = stufe; Q.gab = gab; Q.gab_x = gab_x.join(" ");
             Q.raenge_max = fp + W.fp_rasse * stufe;
 
             /* Klassenmerkmale */
@@ -1182,7 +1216,7 @@
             var xdmg = e("schaden");
             Q.st15 = Math.floor(st * 3 / 2);
             Q.wuerfel = groesser(W.w_speer, groesse + e("speer_gr"));
-            var t_w = T("Würfel", "Tepoztopilli", "wuerfel"), spez = [T("Talent", "Waffenspez.", "waffenspez")].concat(x("speer_schaden"), x("schaden"));
+            var t_w = T("Würfel", "", "wuerfel"), spez = [T("Talent", "Waffenspez.", "waffenspez")].concat(x("speer_schaden"), x("schaden"));
             setze("dmg", [t_w, T("Attribut", "ST ×1,5", "st15")].concat(spez));
             setze("dmg_hagel", [t_w, T("Attribut", "ST", "st_m")].concat(spez));
             Q.typ = S.speer_typ || W.typ_normal;
@@ -1252,9 +1286,9 @@
             var zust = ["normal", "vergrößert", "Shillelagh", "beides"];
             for (h = "", i = 0; i < 4; i++) {
                 h += '<tr><td>' + zust[i] + '</td>'
-                   + '<td class="r"><span data-q="tw' + i + '"></span><span data-q="+td' + i + '"></span></td>'
-                   + '<td class="r"><span data-q="tw' + i + '"></span><span data-q="+th' + i + '"></span></td>'
-                   + '<td><span data-q="tt' + i + '"></span></td></tr>';
+                   + '<td class="c"><span data-q="tw' + i + '"></span><span data-q="+td' + i + '"></span></td>'
+                   + '<td class="c"><span data-q="tw' + i + '"></span><span data-q="+th' + i + '"></span></td>'
+                   + '<td class="c"><span data-q="tt' + i + '"></span></td></tr>';
             }
             document.getElementById("dmgtab").innerHTML = h;
 
@@ -1303,25 +1337,24 @@
 
         /* Aufschlüsselungen aus den Termen: <tbody data-terme="a,b,c"> = eine Spalte je Summe, Zeilen nach Typ;
            data-haken="x,y": eine Spalte mit den Termen von a, ✓ wenn der Term auch in x bzw. y zählt */
-        function zelle(tm, kl) {
-            if (!tm) return '<td class="' + kl + '"></td>';
+        function zelle(tm) {
+            if (!tm) return "<td></td>";
             var vz = typeof tm[2] == "number" && !tm[5], sw = tm[3] && tm[3] != "info";
             var w = tm[4] ? '<span data-q="' + (vz ? "+" : "") + tm[4] + '"></span>' : vz ? z(tm[2]) : tm[2];
-            return '<td class="' + kl + (sw ? " sw" + (tm[2] < 0 ? " neg" : "") : "") + '">' + (tm[1] ? tm[1] + ": " : "") + w + "</td>";
+            return (sw ? '<td class="sw' + (tm[2] < 0 ? " neg" : "") + '">' : "<td>") + (tm[1] ? tm[1] + ": " : "") + w + "</td>";
         }
         function aufschluesseln(Q) {
             var tb = document.querySelectorAll("[data-terme]"), b, i, j, r, h, n;
             for (b = 0; b < tb.length; b++) {
                 var sp = tb[b].getAttribute("data-terme").split(","), hk = tb[b].getAttribute("data-haken");
-                var kopf = tb[b].parentNode.rows[0].cells, kl = [], L = [];
-                for (j = 0; j < kopf.length - 1; j++) kl.push(kopf[j + 1].className);
+                var spalten = tb[b].parentNode.rows[0].cells.length - 1, L = [];   /* Spalten laut Kopfzeile */
                 for (j = 0; j < sp.length; j++) L.push(Q.terme[sp[j]]);
                 h = "";
                 if (hk) {
                     hk = hk.split(",");
                     for (i = 0; i < L[0].length; i++) {
-                        h += "<tr><td>" + (i && L[0][i - 1][0] == L[0][i][0] ? "" : L[0][i][0]) + "</td>" + zelle(L[0][i], kl[0]);
-                        for (j = 0; j < hk.length; j++) h += '<td class="' + kl[j + 1] + '">' + (Q.terme[hk[j]].indexOf(L[0][i]) >= 0 ? "✓" : "–") + "</td>";
+                        h += "<tr><td>" + (i && L[0][i - 1][0] == L[0][i][0] ? "" : L[0][i][0]) + "</td>" + zelle(L[0][i]);
+                        for (j = 0; j < hk.length; j++) h += "<td>" + (Q.terme[hk[j]].indexOf(L[0][i]) >= 0 ? "✓" : "–") + "</td>";
                         h += "</tr>";
                     }
                 } else {
@@ -1341,7 +1374,7 @@
                         }
                         for (r = 0; r < max; r++) {
                             h += "<tr><td>" + (r ? "" : typen[n]) + "</td>";
-                            for (j = 0; j < kl.length; j++) h += zelle(G[j] && G[j][r], kl[j]);
+                            for (j = 0; j < spalten; j++) h += zelle(G[j] && G[j][r]);
                             h += "</tr>";
                         }
                     }
