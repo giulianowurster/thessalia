@@ -134,6 +134,10 @@
                 "Naturgespür": "classes/core-classes/druid/#nature_sense_ex",
                 "Tierempathie": "classes/core-classes/druid/#wild_empathy_ex",
                 "Druidisch": "classes/core-classes/druid/#bonus_languages",
+                "Krieger": "classes/core-classes/fighter/archetypes/paizo-fighter-archetypes/spear-fighter-fighter-archetype/",
+                "Mönch": "classes/core-classes/monk/",
+                "Druide": "classes/core-classes/druid/",
+                "Wachstum": "classes/core-classes/cleric/domains/paizo-domains/plant-domain/growth/",
                 "Negative Stufen": "gamemastering/special-abilities/#energy_drain_and_negative_levels"
             },
 
@@ -1259,9 +1263,9 @@
         }
 
         /* Name als Link auf die Regelseite (W.srd), sonst unverändert */
-        function srd(name, pfad) {
-            pfad = W.srd[name] || pfad;
-            return pfad ? '<a class="srd" target="_blank" rel="noopener" href="' + W.srd_basis + pfad + '">' + name + '</a>' : name;
+        function srd(name, pfad, text) {
+            pfad = W.srd[name] || pfad; text = text || name;
+            return pfad ? '<a class="srd" target="_blank" rel="noopener" href="' + W.srd_basis + pfad + '">' + text + '</a>' : text;
         }
 
         /* einmalig: Schalter, Tabellen, Klassenzeile, Ankreuzkästchen und Regel-Links erzeugen */
@@ -1279,7 +1283,11 @@
 
             for (h = [], i = 0; i < W.klassen.length; i++) {
                 kl = W.klassen[i];
-                h.push("<b>" + kl.name + " " + kl.stufe + "</b>" + (kl.zusatz ? " (" + kl.zusatz + ")" : ""));
+                /* Zusatz mit eigenem Link (z. B. Domäne) getrennt verlinkt, sonst gehört er zum Klassenlink (Archetyp) */
+                f = "<b>" + kl.name + " " + kl.stufe + "</b>";
+                if (!kl.zusatz) h.push(srd(kl.name, null, f));
+                else if (W.srd[kl.zusatz]) h.push(srd(kl.name, null, f) + " (" + srd(kl.zusatz) + ")");
+                else h.push(srd(kl.name, null, f + " (" + kl.zusatz + ")"));
             }
             document.getElementById("klassen").innerHTML = "Stufe " + Q.stufe + " · " + h.join(" · ");
 
