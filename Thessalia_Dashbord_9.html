@@ -168,8 +168,7 @@
         /* Bildlaufleiste immer reservieren: Aufklappen verschiebt sonst die Seite nach links */
         html { overflow-y: scroll; scrollbar-gutter: stable; }
         body {
-            background: var(--paper); color: var(--ink); font: 14px/1.4 var(--f-body); margin: 0; padding-block: 20px 40px;
-            padding-top: 20px; padding-bottom: 40px; padding-left: 16px; padding-right: 16px;
+            background: var(--paper); color: var(--ink); font: 14px/1.4 var(--f-body); margin: 0; padding: 20px 16px 40px;
             padding-left: max(16px,env(safe-area-inset-left,0px));
             padding-right: max(16px,env(safe-area-inset-right,0px));
         }
@@ -238,22 +237,17 @@
         .grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px 22px; align-items: start; }
         .col { display: grid; gap: 16px; align-content: start; }
         .big { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 6px; }
-        .bx { padding: 4px 8px; }
-        /* Beschriftung oben links, Wert in der zweiten Zeile mittig */
+        /* Beschriftung oben links (immer einzeilig, damit alle Werte einer Reihe auf gleicher Höhe beginnen),
+           Wert in der zweiten Zeile mittig, Zusatztext unten */
+        .bx { padding: 4px 8px; display: flex; flex-direction: column; }
         .bx .v { font: 600 24px/1.1 var(--f-num); text-align: center; }
-        .bx .x { text-align: center; }
-        /* Beschriftung immer einzeilig, damit alle Werte einer Reihe auf gleicher Höhe beginnen */
         .bx .k { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bx .x { text-align: center; margin-top: auto; font-size: 11.5px; color: var(--muted); }
         /* GAB-Kästchen: Klassenaufteilung bricht bei Platzmangel in eine unsichtbare zweite Zeile um, fällt also weg */
-        .bx .kx { flex-wrap: wrap; height: 15px; overflow: hidden; }
+        .bx .kx { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; height: 15px; overflow: hidden; }
         .bx .kn { font-family: var(--f-num); font-weight: 400; letter-spacing: 0; }
-        /* Zusatztexte unten in ihrer Reihe */
-        .bx { display: flex; flex-direction: column; }
-        .bx .x { margin-top: auto; }
         /* Reihe mit zwei Kästchen: je 1/3 breit, mittig */
         .big.zwei { grid-template-columns: repeat(2, calc((100% - 12px) / 3)); justify-content: center; }
-        .bx .kx { display: flex; justify-content: space-between; gap: 6px; }
-        .bx .x { font-size: 11.5px; color: var(--muted); }
         .brk { font-size: 12px; color: var(--muted); line-height: 1.35; }
         .brk b { color: var(--ink); font-weight: 600; }
         details.brk { margin-top: 2px; }
@@ -283,8 +277,6 @@
         #t-mag:checked ~ .wrap .rk tr.sw-mag, #t-has:checked ~ .wrap .rk tr.sw-has,
         #t-def:checked ~ .wrap .rk tr.sw-def, #t-enl:checked ~ .wrap .rk tr.sw-enl,
         #t-cou:checked ~ .wrap .rk tr.sw-cou, #t-shi:checked ~ .wrap .rk tr.sw-shi { display: table-row; }
-        #t-mag:checked ~ .wrap .rk tr.sw-mag td:nth-child(2), #t-has:checked ~ .wrap .rk tr.sw-has td:nth-child(2),
-        #t-def:checked ~ .wrap .rk tr.sw-def td:nth-child(2), #t-enl:checked ~ .wrap .rk tr.sw-enl td:nth-child(2),
         .rk tr[class^="sw-"] td.sw { color: var(--jade); }
 
         /* ---------- Angriffsbox ---------- */
@@ -559,17 +551,17 @@
                             <table class="rk rkac">
                                 <tr><th>Typ</th><th>Bonus</th><th class="r">Ber.</th><th class="r">Fl. F.</th></tr>
                                 <tr><td>Grundwert</td><td>Basis: 10</td><td class="r">✓</td><td class="r">✓</td></tr>
-                                <tr class="sw-mag"><td>Rüstung</td><td>Magierrüstung: <span data-q="+magierruestung"></span></td><td class="r">–</td><td class="r">✓</td></tr>
+                                <tr class="sw-mag"><td>Rüstung</td><td class="sw">Magierrüstung: <span data-q="+magierruestung"></span></td><td class="r">–</td><td class="r">✓</td></tr>
                                 <tr><td>Schild</td><td>Schildring: <span data-q="+schildring"></span></td><td class="r">–</td><td class="r">✓</td></tr>
                                 <tr><td>Ablenkung</td><td>Schutzring: <span data-q="+ablenkung"></span></td><td class="r">✓</td><td class="r">✓</td></tr>
                                 <tr><td>GE</td><td>GE-Modifikator: <span data-q="+ge_m"></span></td><td class="r">✓</td><td class="r">–</td></tr>
                                 <tr><td>WE</td><td>WE-Modifikator (Mönch): <span data-q="+we_m"></span></td><td class="r">✓</td><td class="r">✓</td></tr>
                                 <tr><td>Mönch</td><td><span data-q="+moench_rk"></span> (Stufe <span data-q="moench"></span>)</td><td class="r">✓</td><td class="r">✓</td></tr>
                                 <tr><td>Ausweichen</td><td>Ausweichen (Talent): <span data-q="+ausweichen"></span></td><td class="r">✓</td><td class="r">–</td></tr>
-                                <tr class="sw-has"><td></td><td>Hast: <span data-q="+hast"></span></td><td class="r">✓</td><td class="r">–</td></tr>
+                                <tr class="sw-has"><td></td><td class="sw">Hast: <span data-q="+hast"></span></td><td class="r">✓</td><td class="r">–</td></tr>
                                 <tr><td></td><td>Ki (schnelle Aktion): <span data-q="+ki_rk"></span></td><td class="r">✓</td><td class="r">–</td></tr>
-                                <tr class="sw-def"><td></td><td>Def. kämpfen: <span data-q="+def_rk_basis"></span><span data-wenn="def_akro_ok">, <span data-q="+def_akro_bonus"></span> (Akrobatik ≥<span data-q="def_akro_raenge"></span>)</span></td><td class="r">✓</td><td class="r">–</td></tr>
-                                <tr class="sw-enl"><td>Größe</td><td>Vergrößert: <span data-q="vg_groesse"></span></td><td class="r">✓</td><td class="r">✓</td></tr>
+                                <tr class="sw-def"><td></td><td class="sw">Def. kämpfen: <span data-q="+def_rk_basis"></span><span data-wenn="def_akro_ok">, <span data-q="+def_akro_bonus"></span> (Akrobatik ≥<span data-q="def_akro_raenge"></span>)</span></td><td class="r">✓</td><td class="r">–</td></tr>
+                                <tr class="sw-enl"><td>Größe</td><td class="sw">Vergrößert: <span data-q="vg_groesse"></span></td><td class="r">✓</td><td class="r">✓</td></tr>
                             </table>
                             Ausweichboni stapeln untereinander.</details>
 
@@ -1186,7 +1178,6 @@
 
             /* Angriff: Mönchsstufe zählt bei KMB und Schlaghagel als GAB */
             var gab_mt = Q.gab_mt = Q.hagel_gab = gab - Q.gab_moench + moench;
-            Q.gab_andere = gab - Q.gab_moench;
             Q.kmb = gab_mt + st + xkm + kampf;
             Q.kmb_w = gab_mt + ge + W.waffenfokus + W.meisterhaft + xkm + kampf;
             Q.vg_kmv = W.vg_km - W.vg_groesse;   /* Berührungs-RK enthält die Größe schon mit umgekehrtem Vorzeichen */
@@ -1198,7 +1189,6 @@
             Q.hagel_a = gab_mt + W.hagel_malus + ge + W.waffenfokus + W.meisterhaft + xgr + kampf + zs.nah;
             Q.hagel = reihe(Q.hagel_a, gab_mt, 1 + (t.has ? 1 : 0))
                 + (moench >= 8 ? " / " + z(Q.hagel_a - 5) : "") + (moench >= 15 ? " / " + z(Q.hagel_a - 10) : "");
-            Q.hagel_ohne_hast = reihe(gab_mt + W.hagel_malus + ge + W.waffenfokus + W.meisterhaft, gab_mt, 1);
             Q.bogen = reihe(gab + ge + W.meisterhaft + xgr + kampf, gab, t.has ? 1 : 0);
             Q.wl = reihe(gab + ge + xgr + kampf + zs.nah, gab, t.has ? 1 : 0);
 
@@ -1298,7 +1288,7 @@
             document.getElementById("hp").defaultValue = W.tp_max;
         }
 
-        /* Anzeige: Werte eintragen; was von den Schaltern abweicht, wird ocker (class chg) */
+        /* Anzeige: Werte eintragen; was Schalter oder Zustände ändern, wird eingefärbt (class chg) */
         /* erste Zahl eines Werts (auch aus Texten wie „+14 / +9“ oder „−1“), sonst NaN */
         function zahl(v) {
             if (typeof v == "number") return v;
@@ -1306,6 +1296,7 @@
             return m ? parseInt(m[0].replace("−", "-").replace("+", ""), 10) : NaN;
         }
 
+        var Q0_CACHE = null;   /* Werte ohne Schalter und Zustände: ändern sich nie */
         function zeige() {
             var t = {}, ids = ["enl", "shi", "has", "mag", "cou", "def"], i;
             for (i = 0; i < ids.length; i++) t[ids[i]] = document.getElementById("t-" + ids[i]).checked;
@@ -1320,7 +1311,7 @@
                 if (m) akt.push(id == "neg" ? m + " neg. Stufe" + (m > 1 ? "n" : "") : zel[i].parentNode.parentNode.textContent);
             }
             document.getElementById("zaktiv").textContent = akt.length ? "Zustände: " + akt.join(", ") : "";
-            var Q = rechne(t), Q0 = rechne({});
+            var Q = rechne(t), Q0 = Q0_CACHE || (Q0_CACHE = rechne({}));
             /* jeden aktiven Schalter und Zustand einzeln durchrechnen: welche Werte hebt er, welche senkt er? */
             var einzeln = [], e1;
             for (i = 0; i < ids.length; i++) if (t[ids[i]]) { e1 = {}; e1[ids[i]] = true; einzeln.push(rechne(e1, true)); }
@@ -1439,7 +1430,6 @@
                 }
             })(arten[i]);
         }
-        function bildBereit(b) { return b.fertig; }
 
         /* einen Würfel (neu) rollen: Werte kommen von random.org, die Animation läuft sofort los */
         function rolle(liste) {
@@ -1492,7 +1482,7 @@
 
         function zeichne(d, gr, t) {
             var ctx = WTRAY.ctx, b = WTRAY.bild[d.s];
-            if (!bildBereit(b)) return true;
+            if (!b.fertig) return true;
             var e = gr * d.scale, fx = d.x + gr / 2 - e / 2, fy = d.y + gr / 2 - e / 2;
             var p = d.dauer > 0 ? (t - d.start) / d.dauer : 1, klein = gr < 100, bewegt = false;
             if (p >= 1 && d.v == null) p = .999;          /* random.org noch nicht da: weiterrollen */
