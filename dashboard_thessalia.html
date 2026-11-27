@@ -376,6 +376,15 @@
         table.ac4 tr:first-child > :nth-child(1) { width: 27%; } table.ac4 tr:first-child > :nth-child(2) { width: 27%; }
         table.ac4 tr:first-child > :nth-child(3) { width: 35%; } table.ac4 tr:first-child > :nth-child(4) { width: 11%; }
         table.ac4 td { white-space: nowrap; }
+        /* Weitere Angriffe: nur wenn ein Wert nicht in seine Spalte passt (.eng, per Skript) graues Icon statt Waffenname,
+           Werte rechtsbündig */
+        #weitere .ico { display: none; width: 1.1em; height: 1.1em; vertical-align: -.2em; fill: none; stroke: var(--muted);
+            stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        #weitere.eng .ico { display: inline; } #weitere.eng .wn { display: none; }
+        #weitere.eng th:first-child { font-size: 0; }
+        #weitere.eng tr:first-child > :nth-child(1) { width: 2em; } #weitere.eng tr:first-child > :nth-child(2) { width: auto; }
+        #weitere.eng tr:first-child > :nth-child(3) { width: 45%; } #weitere.eng tr:first-child > :nth-child(4) { width: 18%; }
+        #weitere.eng td.c, #weitere.eng th.c { text-align: right; }
         .brk .rk td, .brk .rk th { padding: 1px 4px; }
         .brk .rk th { white-space: nowrap; }
         .brk .rk td:first-child { color: var(--ink); white-space: nowrap; }
@@ -745,7 +754,7 @@
 
                         <h3>Weitere Angriffe</h3>
                         <div class="tbl">
-                            <table class="ac4">
+                            <table class="ac4" id="weitere">
                                 <thead>
                                     <tr>
                                         <th>Waffe</th>
@@ -756,19 +765,19 @@
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td>meist. Kurzbogen</td>
+                                        <td title="meist. Kurzbogen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3c8 3 8 15 0 18M6 3v18M3 12h17M17 9l3 3-3 3"/></svg><span class="wn">meist. Kurzbogen</span></td>
                                         <td class="c n"><span data-q="bogen"></span></td>
                                         <td class="c n"><span data-q="bogen_w"></span><span data-q="+bogen_dmg"></span></td>
                                         <td class="c n"><span data-q="krit_bogen"></span></td>
                                     </tr>
                                     <tr>
-                                        <td>Waffenloser Schlag</td>
+                                        <td title="Waffenloser Schlag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.035 17.012a3 3 0 0 0-3-3l-.311-.002a.72.72 0 0 1-.505-1.229l1.195-1.195A2 2 0 0 1 10.828 11H12a2 2 0 0 0 0-4H9.243a3 3 0 0 0-2.122.879l-2.707 2.707A4.83 4.83 0 0 0 3 14a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v2a2 2 0 1 0 4 0M13.888 9.662A2 2 0 0 0 17 8V5a2 2 0 1 0-4 0M9 5a2 2 0 1 0-4 0v5M9 7V4a2 2 0 1 0 4 0v3.268"/></svg><span class="wn">Waffenloser Schlag</span></td>
                                         <td class="c n"><span data-q="wl"></span></td>
                                         <td class="c n"><span data-q="w_waffenlos"></span><span data-q="+wl_dmg"></span></td>
                                         <td class="c n"><span data-q="krit_waffenlos"></span></td>
                                     </tr>
                                     <tr>
-                                        <td>Betäubender Schlag</td>
+                                        <td title="Betäubender Schlag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.035 17.012a3 3 0 0 0-3-3l-.311-.002a.72.72 0 0 1-.505-1.229l1.195-1.195A2 2 0 0 1 10.828 11H12a2 2 0 0 0 0-4H9.243a3 3 0 0 0-2.122.879l-2.707 2.707A4.83 4.83 0 0 0 3 14a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v2a2 2 0 1 0 4 0M13.888 9.662A2 2 0 0 0 17 8V5a2 2 0 1 0-4 0M9 5a2 2 0 1 0-4 0v5M9 7V4a2 2 0 1 0 4 0v3.268"/></svg><span class="wn">Betäubender Schlag</span></td>
                                         <td class="c n" colspan="3">SG <span data-q="sg_betaeub"></span></td>
                                     </tr>
                                 </tbody>
@@ -1488,7 +1497,19 @@
             /* Schadenstabelle: Zeile zum aktuellen Zustand markieren */
             var dr = document.getElementById("dmgtab").rows;
             for (i = 0; i < dr.length; i++) klasse(dr[i], "an", i == (t.enl ? 1 : 0) + (t.shi ? 2 : 0));
+            passeWeitere();
         }
+
+        /* Weitere Angriffe: kompakt (.eng), wenn ein Wert in der normalen Ansicht über seine Spalte hinausragt */
+        function passeWeitere() {
+            var w = document.getElementById("weitere"), c, i, eng = false;
+            if (!w.offsetWidth) return;   /* Tab verborgen: beim Umschalten erneut */
+            klasse(w, "eng", false);
+            c = w.querySelectorAll("td.c");
+            for (i = 0; i < c.length; i++) if (c[i].scrollWidth > c[i].clientWidth) eng = true;
+            klasse(w, "eng", eng);
+        }
+        window.addEventListener("resize", passeWeitere);
 
         /* Tabs: Panel p-<name> zeigen, Knopf markieren */
         var TAB = "kampf";
@@ -1500,6 +1521,7 @@
                 if (!WTRAY.cv) wuerfelStart();   /* Würfelbilder erst beim ersten Öffnen laden */
                 passeHoehe(); starteTray();
             }
+            passeWeitere();
         }
 
         /* Zustand (TP, Schalter, Kästchen, Tab) im Browser merken; ohne Speicher geht es auch */
