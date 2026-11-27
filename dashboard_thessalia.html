@@ -758,7 +758,7 @@
                                     <tr>
                                         <td>meist. Kurzbogen</td>
                                         <td class="c n"><span data-q="bogen"></span></td>
-                                        <td class="c n"><span data-q="bogen_dmg"></span></td>
+                                        <td class="c n"><span data-q="bogen_w"></span><span data-q="+bogen_dmg"></span></td>
                                         <td class="c n"><span data-q="krit_bogen"></span></td>
                                     </tr>
                                     <tr>
@@ -1279,7 +1279,8 @@
                 Q["tw" + i] = R.wuerfel; Q["td" + i] = R.dmg; Q["th" + i] = R.dmg_hagel; Q["tt" + i] = R.typ;
             }
             /* Bogen ohne ST; waffenloser Schlag des Mönchs: 1d6, alle 4 Stufen größer */
-            Q.bogen_dmg = groesser(W.w_bogen, groesse) + (xdmg ? z(xdmg) : "");
+            Q.bogen_w = groesser(W.w_bogen, groesse);
+            Q.bogen_dmg = xdmg || "";   /* getrennt vom Würfel: nur der Bonus wird bei Änderungen eingefärbt */
             Q.w_waffenlos = groesser(["1d6", "1d8", "1d10", "2d6", "2d8", "2d10"][Math.floor(moench / 4)], groesse);
             Q.wl_dmg = st + xdmg;
 
