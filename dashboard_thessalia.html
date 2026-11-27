@@ -286,7 +286,8 @@
         .vital .v { font: 600 22px/1.1 var(--f-num); }
         .vital .x { font-size: 11px; color: var(--muted); }
         .vital.hp { border-color: var(--jade); }
-        #rast { cursor: pointer; padding: 0; font: inherit; line-height: inherit; vertical-align: baseline; color: var(--jade); }
+        /* Link statt <button>: Safari (iPad) setzt Knöpfe nicht auf die Grundlinie des Textes */
+        #rast { cursor: pointer; color: var(--jade); text-decoration: none; }
         #rast:hover { text-decoration: underline; }
         .nw { white-space: nowrap; }
         h2.nach { margin-top: 22px; }
@@ -1022,7 +1023,7 @@
                     <h2 class="nach">Trefferpunkte</h2>
                     <div class="brk"><table class="kv tpl"><tbody>
                         <tr><td colspan="4"><a class="srd" target="_blank" rel="noopener" href="https://www.d20pfsrd.com/gamemastering/combat/#natural_healing">Heilung durch Rast</a>:
-                            <button type="button" id="rast" title="Klicken: TP in Höhe der Stufe heilen">Nachtruhe <span data-q="+stufe"></span> TP</button> (1 je Stufe)</td></tr>
+                            <a href="#" id="rast" role="button" title="Klicken: TP in Höhe der Stufe heilen">Nachtruhe <span data-q="+stufe"></span> TP</a> (1 je Stufe)</td></tr>
                         <tr><td></td><td>0</td><td>TP:</td><td>kampfunfähig (nur eine Aktion)</td></tr>
                         <tr><td>&lt;</td><td>0</td><td>TP:</td><td>bewusstlos und sterbend</td></tr>
                         <tr><td>−</td><td><span data-q="tot_ko"></span></td><td>TP:</td><td>tot (KO-Wert)</td></tr>
@@ -1765,7 +1766,8 @@
                 if (b.getAttribute("data-tab")) { tab(b.getAttribute("data-tab")); speichere(); return; }
         });
         /* 🌄 Nachtruhe: natürliche Heilung, 1 TP je Stufe, höchstens bis zum Maximum */
-        document.getElementById("rast").addEventListener("click", function () {
+        document.getElementById("rast").addEventListener("click", function (ev) {
+            ev.preventDefault();
             var hp = document.getElementById("hp"), jetzt = parseInt(hp.value, 10);
             if (isNaN(jetzt)) jetzt = ZQ.tp_max;
             hp.value = Math.min(ZQ.tp_max, jetzt + ZQ.stufe);
