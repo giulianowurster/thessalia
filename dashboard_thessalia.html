@@ -446,15 +446,18 @@
         .chg.beide { color: var(--ochre); }
 
         /* ---------- Zustände ---------- */
-        .zs td { vertical-align: baseline; }
+        .zs td { vertical-align: middle; }
         .zs td:first-child { white-space: nowrap; }
         .zs label { cursor: pointer; font-weight: 600; }
-        .zs .boxes { display: inline-flex; vertical-align: -3px; margin-right: 6px; }
+        .zs .boxes { display: inline-flex; vertical-align: middle; margin-right: 6px; }
         .zs input[type=text] {
-            width: 3ch; margin: 0 6px 0 0; padding: 0; border: 1.5px solid var(--muted); border-radius: 3px;
-            font: 600 13px var(--f-num); text-align: center; color: var(--ink); background: var(--panel);
+            box-sizing: border-box; width: 16px; height: 16px; margin: 0 6px 0 0; padding: 0; vertical-align: middle;
+            border: 1.5px solid var(--muted); border-radius: 3px;
+            font: 600 10px/1 var(--f-num); text-align: center; color: var(--ink); background: var(--panel);
         }
         .zs tr.an td { background: var(--ochre-soft); }
+        /* rechte Tabelle eine Textzeile tiefer: links ist die erste Zeile (Negative Stufen) zweizeilig, so fluchten die Linien */
+        @media (min-width:1001px) { .tbl:has(#zs2)::before { content: ""; display: block; font-size: 12px; height: calc(1lh - 2.8px); } }
         .state .zak { color: var(--ochre); font-weight: 600; cursor: pointer; padding: 0; }
 
         /* ---------- Würfeln ---------- */
