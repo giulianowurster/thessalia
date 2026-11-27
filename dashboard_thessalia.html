@@ -275,6 +275,8 @@
         .vital .v { font: 600 22px/1.1 var(--f-num); }
         .vital .x { font-size: 11px; color: var(--muted); }
         .vital.hp { border-color: var(--jade); }
+        .stapel { display: grid; justify-items: center; }
+        .stapel > * { grid-area: 1 / 1; }
         .vital.hp input {
             display: block; width: 3.2ch; height: 1.1em; margin: 0 auto; padding: 0; border: 0; border-radius: 3px;
             font: inherit; line-height: inherit; text-align: center; color: var(--ink); background: var(--jade-soft);
@@ -510,8 +512,8 @@
                 </div>
                 <div class="vital">
                     <div class="k">Initiative</div>
-                    <div class="v"><span data-q="+init"></span></div>
-                    <div class="x">1. am Tag <span data-q="+init1"></span></div>
+                    <div class="v stapel"><span data-sicht="tal_frei"><span data-q="+init1"></span></span><span data-sicht="tal_weg"><span data-q="+init"></span></span></div>
+                    <div class="x stapel"><span data-sicht="tal_frei">sonst <span data-q="+init"></span></span><span data-sicht="tal_weg">1. am Tag <span data-q="+init1"></span></span></div>
                 </div>
                 <div class="vital">
                     <div class="k">Bewegung</div>
@@ -1407,6 +1409,9 @@
             }
             document.getElementById("zaktiv").textContent = akt.length ? "Zustände: " + akt.join(", ") : "";
             var Q = rechne(t), Q0 = Q0_CACHE || (Q0_CACHE = rechne({}));
+            /* Initiative: Talisman (Tagesressourcen) noch frei → Wert mit Talisman groß, sonst ohne */
+            Q.tal_frei = !!document.querySelector('[data-n="talisman_tag"] input:not(:checked)');
+            Q.tal_weg = !Q.tal_frei;
             /* jeden aktiven Schalter und Zustand einzeln durchrechnen: welche Werte hebt er, welche senkt er? */
             var einzeln = [], e1;
             for (id in t) if (t[id]) { e1 = {}; e1[id] = t[id]; einzeln.push(rechne(e1, true)); }
@@ -1424,6 +1429,9 @@
             /* data-wenn="x": nur anzeigen, wenn Q.x zutrifft */
             var wenn = document.querySelectorAll("[data-wenn]");
             for (i = 0; i < wenn.length; i++) wenn[i].style.display = Q[wenn[i].getAttribute("data-wenn")] ? "" : "none";
+            /* data-sicht="x": wie data-wenn, behält aber den Platz (.stapel legt die Varianten übereinander, Kasten bleibt gleich groß) */
+            var sicht = document.querySelectorAll("[data-sicht]");
+            for (i = 0; i < sicht.length; i++) sicht[i].style.visibility = Q[sicht[i].getAttribute("data-sicht")] ? "" : "hidden";
             var els = document.querySelectorAll("[data-q]");
             for (i = 0; i < els.length; i++) {
                 var n = els[i].getAttribute("data-q"), plus = n.charAt(0) == "+";
