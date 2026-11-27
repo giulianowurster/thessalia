@@ -237,6 +237,14 @@
             padding-right: max(16px,env(safe-area-inset-right,0px));
         }
         .wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 18px; }
+        #tabinhalt { display: grid; gap: 18px; }
+        /* Kopf (Name, TP, Attribute, Tabs) bleibt stehen, nur der Tab-Inhalt scrollt; nicht bei niedrigen Fenstern (Handy quer) */
+        @media screen and (min-height:600px) {
+            html, body { height: 100%; overflow: hidden; }
+            body { padding-bottom: 0; }
+            .wrap { height: 100%; grid-template-rows: auto auto minmax(0,1fr); }
+            #tabinhalt { min-height: 0; overflow-y: auto; scrollbar-gutter: stable; -webkit-overflow-scrolling: touch; padding-bottom: 40px; align-content: start; }
+        }
         h1, h2, h3 { font-family: var(--f-display); font-weight: 400; margin: 0; text-wrap: balance; }
         h2 {
             font-size: 15px; letter-spacing: .08em; color: var(--jade); border-bottom: 1.5px solid var(--jade);
@@ -580,6 +588,7 @@
             <button type="button" data-tab="wuerf" id="tab-wuerf" class="tabbtn">Würfeln</button>
         </div>
 
+        <div id="tabinhalt">
         <div class="panel" id="p-kampf">
             <div class="state no-print" id="schalter">
                 <button type="button" class="zak" data-tab="zust" id="zaktiv"></button>
@@ -1055,6 +1064,7 @@
                 </section>
             </div>
             <div class="wver" id="wver"></div>
+        </div>
         </div>
 
     </div>
@@ -1727,6 +1737,12 @@
             var el = document.querySelector("#p-wuerf > div");
             if (TAB != "wuerf") return;
             el.style.minHeight = "0";
+            var sc = document.getElementById("tabinhalt");
+            if (getComputedStyle(sc).overflowY != "visible") {   /* nur der Tab-Inhalt scrollt */
+                var oben2 = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+                el.style.minHeight = Math.max(0, sc.clientHeight - oben2 - (parseFloat(getComputedStyle(sc).paddingBottom) || 0)) + "px";
+                return;
+            }
             var oben = el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop);
             var unten = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
             el.style.minHeight = Math.max(0, window.innerHeight - oben - unten) + "px";
@@ -1757,6 +1773,7 @@
                 else if (b.id == "wweg") { for (var j = 0; j < WTRAY.dice.length; j++) WTRAY.dice[j].scale = .99; quelle(true); starteTray(); }
             });
             window.addEventListener("resize", passeHoehe);
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(passeHoehe);   /* Kopf wird nach dem Laden der Schriften höher */
         }
 
         baue();
