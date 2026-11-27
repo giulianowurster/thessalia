@@ -504,6 +504,9 @@
         .wrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 8px 0; }
         /* Würfel-Tab: Inhalt waagerecht und senkrecht mittig im freien Platz unter den Tabs */
         #p-wuerf > div { display: flex; flex-direction: column; justify-content: center; }
+        /* Version = Zeitpunkt der letzten Änderung (GitHub Pages liefert ihn bei jedem Push mit) */
+        #p-wuerf { position: relative; }
+        .wver { position: absolute; right: 0; bottom: 0; font-size: 10.5px; color: var(--muted); }
         #p-wuerf section { display: flex; flex-direction: column; align-items: center; text-align: center; }
         .wtray { position: relative; width: 100%; height: 280px; }
         .wtray canvas { position: absolute; left: 0; top: 0; cursor: pointer; }
@@ -1051,6 +1054,7 @@
                     <div class="wquelle" id="wquelle"></div>
                 </section>
             </div>
+            <div class="wver" id="wver"></div>
         </div>
 
     </div>
@@ -1771,6 +1775,11 @@
             hp.value = Math.min(ZQ.tp_max, jetzt + ZQ.stufe);
             zeige(); speichere();
         });
+        (function () {
+            var d = new Date(document.lastModified), z = function (n) { return (n < 10 ? "0" : "") + n; };
+            if (!isNaN(d)) document.getElementById("wver").textContent = "Version " + z(d.getDate()) + "." + z(d.getMonth() + 1) + "."
+                + d.getFullYear() + ", " + z(d.getHours()) + ":" + z(d.getMinutes());
+        })();
         document.addEventListener("change", function () { zeige(); speichere(); });
         document.addEventListener("input", function () { zeige(); speichere(); });
         document.getElementById("tages").addEventListener("reset", function () {
