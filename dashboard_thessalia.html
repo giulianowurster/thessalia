@@ -275,6 +275,14 @@
         .vital .v { font: 600 22px/1.1 var(--f-num); }
         .vital .x { font-size: 11px; color: var(--muted); }
         .vital.hp { border-color: var(--jade); }
+        #rast { cursor: pointer; padding: 0 0 0 4px; font-size: 15px; line-height: 1; }
+        h2.nach { margin-top: 22px; }
+        /* Trefferpunkte: Vorzeichen | Wert rechtsbündig | „TP:“ | Text; Heilung durch Rast über alle Spalten */
+        table.tpl td:nth-child(-n+3) { width: 1%; padding-right: 3px; white-space: nowrap; }
+        table.tpl td:first-child { text-align: right; }
+        table.tpl td:nth-child(2) { text-align: right; }
+        table.tpl td:nth-child(3) { padding-right: .3em; }
+        table.tpl td[colspan] { width: auto; padding-left: 0; padding-bottom: 4px; text-align: left; white-space: normal; }
         .stapel { display: grid; justify-items: center; }
         .stapel > * { grid-area: 1 / 1; }
         .vital.hp input {
@@ -997,8 +1005,14 @@
                 <section>
                     <h2>Weitere Zustände</h2>
                     <div class="tbl"><table class="zs"><tbody id="zs2"></tbody></table></div>
-                    <h3>Trefferpunkte</h3>
-                    <div class="brk">0 TP: kampfunfähig (nur eine Aktion) · unter 0: bewusstlos und sterbend · tot bei <span data-q="tot"></span> TP (KO-Wert)</div>
+                    <h2 class="nach">Trefferpunkte</h2>
+                    <div class="brk"><table class="kv tpl"><tbody>
+                        <tr><td colspan="4"><a class="srd" target="_blank" rel="noopener" href="https://www.d20pfsrd.com/gamemastering/combat/#natural_healing">Heilung durch Rast</a>:
+                            Nachtruhe <span data-q="+stufe"></span> TP (1 je Stufe) <button type="button" id="rast" class="no-print" title="Nachtruhe: TP in Höhe der Stufe heilen">🌄</button></td></tr>
+                        <tr><td></td><td>0</td><td>TP:</td><td>kampfunfähig (nur eine Aktion)</td></tr>
+                        <tr><td>&lt;</td><td>0</td><td>TP:</td><td>bewusstlos und sterbend</td></tr>
+                        <tr><td>−</td><td><span data-q="tot_ko"></span></td><td>TP:</td><td>tot (KO-Wert)</td></tr>
+                    </tbody></table></div>
                 </section>
             </div>
         </div>
@@ -1194,7 +1208,7 @@
             setze("ref", rw[1].concat([T("Attribut", "GE", "ge_m"), umhang], x("ref"), x("rw")));
             setze("wille", rw[2].concat([T("Attribut", "WE", "we_m"), umhang], x("rw")));
             Q.tp_max = W.tp_max + e("tp");
-            Q.tot = -W.ko;
+            Q.tot = -W.ko; Q.tot_ko = W.ko;
 
             /* Angriff: Mönchsstufe zählt bei KMB und Schlaghagel als GAB */
             var gab_mt = Q.gab_mt = Q.hagel_gab = gab - Q.gab_moench + moench;
@@ -1396,6 +1410,7 @@
             }
         }
 
+        var ZQ = null;         /* zuletzt angezeigte Werte (für 🌄) */
         var Q0_CACHE = null;   /* Werte ohne Schalter und Zustände: ändern sich nie */
         function zeige() {
             /* Schalter und Zustände: 0/1, Negative Stufen als Zahl; aktive markieren, aktive Zustände im Tab Kampf auflisten */
@@ -1408,7 +1423,7 @@
                 if (m && !IST_SCHALTER[id]) akt.push(id == "neg" ? m + " neg. Stufe" + (m > 1 ? "n" : "") : zel[i].parentNode.parentNode.textContent);
             }
             document.getElementById("zaktiv").textContent = akt.length ? "Zustände: " + akt.join(", ") : "";
-            var Q = rechne(t), Q0 = Q0_CACHE || (Q0_CACHE = rechne({}));
+            var Q = ZQ = rechne(t), Q0 = Q0_CACHE || (Q0_CACHE = rechne({}));
             /* Initiative: Talisman (Tagesressourcen) noch frei → Wert mit Talisman groß, sonst ohne */
             Q.tal_frei = !!document.querySelector('[data-n="talisman_tag"] input:not(:checked)');
             Q.tal_weg = !Q.tal_frei;
@@ -1733,6 +1748,13 @@
         document.addEventListener("click", function (ev) {
             for (var b = ev.target; b && b.getAttribute; b = b.parentNode)
                 if (b.getAttribute("data-tab")) { tab(b.getAttribute("data-tab")); speichere(); return; }
+        });
+        /* 🌄 Nachtruhe: natürliche Heilung, 1 TP je Stufe, höchstens bis zum Maximum */
+        document.getElementById("rast").addEventListener("click", function () {
+            var hp = document.getElementById("hp"), jetzt = parseInt(hp.value, 10);
+            if (isNaN(jetzt)) jetzt = ZQ.tp_max;
+            hp.value = Math.min(ZQ.tp_max, jetzt + ZQ.stufe);
+            zeige(); speichere();
         });
         document.addEventListener("change", function () { zeige(); speichere(); });
         document.addEventListener("input", function () { zeige(); speichere(); });
