@@ -230,12 +230,13 @@
         .vital.hp input:focus-visible { outline: 2px solid var(--jade); outline-offset: 1px; }
         .boxes input:focus-visible { outline: 2px solid var(--jade); outline-offset: 1px; }
         * { box-sizing: border-box; }
-        /* Bildlaufleiste immer reservieren: Aufklappen verschiebt sonst die Seite nach links */
-        html { overflow-y: scroll; scrollbar-gutter: stable; background: var(--paper); }
-        /* kein Gummiband-Effekt über Anfang und Ende hinaus (iPad) */
-        html, body { overscroll-behavior: none; }
-        body {
-            background: var(--paper); color: var(--ink); font: 14px/1.4 var(--f-body); margin: 0; padding: 20px 16px 40px;
+        /* Die Seite selbst scrollt nicht, sondern #scroller: nur dort verhindert Safari (iPad) das Überscrollen
+           über Anfang und Ende hinaus. Bildlaufleiste immer reservieren: Aufklappen verschiebt sonst die Seite nach links */
+        html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--paper); }
+        body { color: var(--ink); font: 14px/1.4 var(--f-body); margin: 0; }
+        #scroller {
+            height: 100%; overflow-y: scroll; scrollbar-gutter: stable; overscroll-behavior: none; -webkit-overflow-scrolling: touch;
+            padding: 20px 16px 40px;
             padding-left: max(16px,env(safe-area-inset-left,0px));
             padding-right: max(16px,env(safe-area-inset-right,0px));
         }
@@ -300,8 +301,8 @@
         .stapel { display: grid; justify-items: center; }
         .stapel > * { grid-area: 1 / 1; }
         .vital.hp input {
-            display: block; box-sizing: content-box; width: 3.2ch; height: 1.1em; margin: 0 auto; padding: 0; border: 0; border-radius: 3px;
-            font: inherit; line-height: 1.1em; text-indent: 0; letter-spacing: 0; text-align: center; color: var(--ink); background: var(--jade-soft);
+            display: block; box-sizing: content-box; width: 3.2ch; height: auto; margin: 0 auto; padding: 0; border: 0; border-radius: 3px;
+            font: inherit; line-height: normal; text-indent: 0; letter-spacing: 0; text-align: center; color: var(--ink); background: var(--jade-soft);
             -moz-appearance: textfield; -webkit-appearance: none; appearance: textfield;
         }
 
@@ -450,7 +451,9 @@
             header h1 { font-size: 30px; }
         }
         @media print {
-            body { padding: 0; font-size: 11px; }
+            html, body, #scroller { height: auto; overflow: visible; }
+            body { font-size: 11px; }
+            #scroller { padding: 0; }
             .state, .no-print { display: none!important; }
             .grid { grid-template-columns: repeat(3,1fr); gap: 10px; }
         }
@@ -518,6 +521,7 @@
 </head>
 
 <body>
+    <div id="scroller">
     <div class="wrap">
 
         <header>
@@ -1049,6 +1053,7 @@
             </div>
         </div>
 
+    </div>
     </div>
 
     <script>
@@ -1718,8 +1723,9 @@
             var el = document.querySelector("#p-wuerf > div");
             if (TAB != "wuerf") return;
             el.style.minHeight = "0";
-            var oben = el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop);
-            var unten = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+            var sc = document.getElementById("scroller");
+            var oben = el.getBoundingClientRect().top + sc.scrollTop;
+            var unten = parseFloat(getComputedStyle(sc).paddingBottom) || 0;
             el.style.minHeight = Math.max(0, window.innerHeight - oben - unten) + "px";
         }
 
