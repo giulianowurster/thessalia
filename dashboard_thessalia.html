@@ -227,7 +227,6 @@
         .tog:focus-within { outline: 2px solid var(--jade); outline-offset: 2px; }
         details.brk summary:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
         button:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
-        .vital.hp input:focus-visible { outline: 2px solid var(--jade); outline-offset: 1px; }
         .boxes input:focus-visible { outline: 2px solid var(--jade); outline-offset: 1px; }
         * { box-sizing: border-box; }
         /* Bildlaufleiste immer reservieren: Aufklappen verschiebt sonst die Seite nach links */
@@ -299,11 +298,17 @@
         table.tpl td[colspan] { width: auto; padding-left: 0; padding-bottom: 4px; text-align: left; white-space: normal; }
         .stapel { display: grid; justify-items: center; }
         .stapel > * { grid-area: 1 / 1; }
+        /* TP: Zahl als normaler Text (#hp-anz, mittig wie die übrigen Werte); das Eingabefeld liegt unsichtbar darüber.
+           Safari (iPad) setzt Text in Eingabefeldern sonst tiefer. */
+        .hpbox { position: relative; display: block; width: 3.2ch; margin: 0 auto; border-radius: 3px; background: var(--jade-soft); }
+        #hp-anz { display: block; min-height: 1.1em; text-align: center; }
         .vital.hp input {
-            display: block; box-sizing: content-box; width: 3.2ch; height: 1.1em; margin: 0 auto; padding: 0; border: 0; border-radius: 3px;
-            font: inherit; line-height: 1.1em; text-indent: 0; letter-spacing: 0; text-align: center; color: var(--ink); background: var(--jade-soft);
+            position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 3px;
+            font: inherit; text-align: center; background: transparent;
+            color: transparent; -webkit-text-fill-color: transparent; caret-color: transparent;
             -moz-appearance: textfield; -webkit-appearance: none; appearance: textfield;
         }
+        .hpbox:focus-within { outline: 2px solid var(--jade); outline-offset: 1px; }
 
         /* ---------- Attribute ---------- */
         .abil { display: grid; grid-template-columns: repeat(6,1fr); gap: 6px; grid-column: 1/-1; }
@@ -530,7 +535,7 @@
                 <div class="vital hp">
                     <div class="k">TP</div>
                     <div class="v">
-                        <input id="hp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="">
+                        <span class="hpbox"><span id="hp-anz"></span><input id="hp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value=""></span>
                     </div>
                     <div class="x">max <span data-q="tp_max"></span></div>
                 </div>
@@ -1433,6 +1438,7 @@
             }
             document.getElementById("zaktiv").textContent = akt.length ? "Zustände: " + akt.join(", ") : "";
             var Q = ZQ = rechne(t), Q0 = Q0_CACHE || (Q0_CACHE = rechne({}));
+            document.getElementById("hp-anz").textContent = document.getElementById("hp").value;
             /* Initiative: Talisman (Tagesressourcen) noch frei → Wert mit Talisman groß, sonst ohne */
             Q.tal_frei = !!document.querySelector('[data-n="talisman_tag"] input:not(:checked)');
             Q.tal_weg = !Q.tal_frei;
@@ -1765,6 +1771,22 @@
             hp.value = Math.min(ZQ.tp_max, jetzt + ZQ.stufe);
             zeige(); speichere();
         });
+        /* Kein Überscrollen über Anfang und Ende (iPadOS 15 kennt overscroll-behavior nicht):
+           senkrechtes Ziehen über den Rand hinaus abbrechen; waagrechtes Wischen (Tabellen) bleibt frei */
+        (function () {
+            var x0 = 0, y0 = 0;
+            document.addEventListener("touchstart", function (ev) {
+                x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY;
+            }, { passive: true });
+            document.addEventListener("touchmove", function (ev) {
+                if (ev.touches.length != 1 || !ev.cancelable) return;
+                var dx = ev.touches[0].clientX - x0, dy = ev.touches[0].clientY - y0;
+                if (Math.abs(dx) > Math.abs(dy)) return;
+                var se = document.scrollingElement || document.documentElement;
+                var oben = se.scrollTop <= 0, unten = se.scrollTop + window.innerHeight >= se.scrollHeight - 1;
+                if ((oben && dy > 0) || (unten && dy < 0)) ev.preventDefault();
+            }, { passive: false });
+        })();
         document.addEventListener("change", function () { zeige(); speichere(); });
         document.addEventListener("input", function () { zeige(); speichere(); });
         document.getElementById("tages").addEventListener("reset", function () {
