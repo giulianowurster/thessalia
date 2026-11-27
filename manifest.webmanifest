@@ -1,0 +1,8 @@
+{
+    "name": "Thessalia",
+    "short_name": "Thessalia",
+    "start_url": "dashboard_thessalia.html",
+    "display": "fullscreen",
+    "background_color": "#f6f8f6",
+    "theme_color": "#f6f8f6"
+}
