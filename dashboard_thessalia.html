@@ -231,8 +231,6 @@
         * { box-sizing: border-box; }
         /* Bildlaufleiste immer reservieren: Aufklappen verschiebt sonst die Seite nach links */
         html { overflow-y: scroll; scrollbar-gutter: stable; background: var(--paper); }
-        /* kein Gummiband-Effekt über Anfang und Ende hinaus (iPad) */
-        html, body { overscroll-behavior: none; }
         body {
             background: var(--paper); color: var(--ink); font: 14px/1.4 var(--f-body); margin: 0; padding: 20px 16px 40px;
             padding-left: max(16px,env(safe-area-inset-left,0px));
@@ -530,7 +528,7 @@
             <div>
                 <h1>Thessalia</h1>
                 <div class="classes" id="klassen"></div>
-                <div class="bio"><span data-q="rasse"></span> · <span data-q="gesinnung"></span> · <span data-q="gott"></span> · <span data-q="groessenkat"></span> · <span data-q="alter"></span> J. · <span data-q="groesse"></span> cm · <span data-q="gewicht"></span> kg · <span data-q="aussehen"></span></div>
+                <div class="bio"><span class="nw"><span data-q="rasse"></span></span> · <span class="nw"><span data-q="gesinnung"></span></span> · <span class="nw"><span data-q="gott"></span></span> · <span class="nw"><span data-q="groessenkat"></span></span> · <span class="nw"><span data-q="alter"></span> J.</span> · <span class="nw"><span data-q="groesse"></span> cm</span> · <span class="nw"><span data-q="gewicht"></span> kg</span> · <span class="nw"><span data-q="aussehen"></span></span></div>
             </div>
             <div class="vitals">
                 <div class="vital hp">
@@ -1773,22 +1771,6 @@
             hp.value = Math.min(ZQ.tp_max, jetzt + ZQ.stufe);
             zeige(); speichere();
         });
-        /* Kein Überscrollen über Anfang und Ende (iPadOS 15 kennt overscroll-behavior nicht):
-           senkrechtes Ziehen über den Rand hinaus abbrechen; waagrechtes Wischen (Tabellen) bleibt frei */
-        (function () {
-            var x0 = 0, y0 = 0;
-            document.addEventListener("touchstart", function (ev) {
-                x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY;
-            }, { passive: true });
-            document.addEventListener("touchmove", function (ev) {
-                if (ev.touches.length != 1 || !ev.cancelable) return;
-                var dx = ev.touches[0].clientX - x0, dy = ev.touches[0].clientY - y0;
-                if (Math.abs(dx) > Math.abs(dy)) return;
-                var se = document.scrollingElement || document.documentElement;
-                var oben = se.scrollTop <= 0, unten = se.scrollTop + window.innerHeight >= se.scrollHeight - 1;
-                if ((oben && dy > 0) || (unten && dy < 0)) ev.preventDefault();
-            }, { passive: false });
-        })();
         document.addEventListener("change", function () { zeige(); speichere(); });
         document.addEventListener("input", function () { zeige(); speichere(); });
         document.getElementById("tages").addEventListener("reset", function () {
