@@ -274,7 +274,9 @@
         .vital .v { font: 600 22px/1.1 var(--f-num); }
         .vital .x { font-size: 11px; color: var(--muted); }
         .vital.hp { border-color: var(--jade); }
-        #rast { cursor: pointer; padding: 0 0 0 4px; font-size: 15px; line-height: 1; }
+        #rast { cursor: pointer; padding: 0; font: inherit; line-height: inherit; vertical-align: baseline; color: var(--jade); }
+        #rast:hover { text-decoration: underline; }
+        .nw { white-space: nowrap; }
         h2.nach { margin-top: 22px; }
         /* Trefferpunkte: Vorzeichen | Wert rechtsbündig | „TP:“ | Text; Heilung durch Rast über alle Spalten */
         table.tpl td:nth-child(-n+3) { width: 1%; padding-right: 3px; white-space: nowrap; }
@@ -285,8 +287,8 @@
         .stapel { display: grid; justify-items: center; }
         .stapel > * { grid-area: 1 / 1; }
         .vital.hp input {
-            display: block; width: 3.2ch; height: 1.1em; margin: 0 auto; padding: 0; border: 0; border-radius: 3px;
-            font: inherit; line-height: inherit; text-align: center; color: var(--ink); background: var(--jade-soft);
+            display: block; box-sizing: content-box; width: 3.2ch; height: 1.1em; margin: 0 auto; padding: 0; border: 0; border-radius: 3px;
+            font: inherit; line-height: 1.1em; text-indent: 0; letter-spacing: 0; text-align: center; color: var(--ink); background: var(--jade-soft);
             -moz-appearance: textfield; -webkit-appearance: none; appearance: textfield;
         }
 
@@ -341,6 +343,7 @@
         .brk .rkkm { table-layout: fixed; }
         .brk .rkkm th:first-child { width: 78px; }
         .brk .rkkm td { white-space: nowrap; }
+        .brk .rkkm td:last-child, .brk .rkkm th:last-child { text-align: right; white-space: normal; }
         .brk table + table { margin-top: 12px; }
         /* Angriff: Aufschlüsselung in denselben Spalten wie „Schaden nach Zustand“ */
         table.ac4 { table-layout: fixed; }
@@ -625,7 +628,7 @@
                         <details class="brk">
                             <summary>Aufschlüsselung</summary>
                             <table class="rk rkkm"><thead><tr><th>Typ</th><th>KMB</th><th>KMB mit Waffe</th><th>KMV</th></tr></thead><tbody data-terme="kmb,kmb_w,kmv"></tbody></table>
-                            <a class="srd" target="_blank" rel="noopener" href="https://www.d20pfsrd.com/gamemastering/combat/#full_attack">KMB mit Waffe gilt für Entwaffnen, Zerschmettern und Zu-Fall-Bringen.</a></details>
+                            <a class="srd" target="_blank" rel="noopener" href="https://www.d20pfsrd.com/gamemastering/combat/#full_attack">KMB mit Waffe gilt für Entwaffnen, Zerschmettern und <span class="nw">Zu-Fall-Bringen</span>.</a></details>
                     </section>
 
                     <section>
@@ -709,7 +712,7 @@
                             <summary>Aufschlüsselung</summary>
                             <table class="ck ac4"><thead><tr><th>Angriffswurf</th><th>Einzeln</th><th>Schlaghagel</th><th></th></tr></thead><tbody data-terme="atk,hagel_a"></tbody></table>
                             <table class="ck ac4"><thead><tr><th>Schaden</th><th>Einzeln</th><th>Schlaghagel</th><th></th></tr></thead><tbody data-terme="dmg,dmg_hagel"></tbody></table>
-                            Hast und Ki: je +1 Angriff im Schlaghagel, beide stapeln (<a href="https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9qk0" target="_blank" rel="noopener">Paizo-FAQ</a>)</details>
+                            Hast und Ki: je +1 Angriff im Schlaghagel, beide stapeln <span class="nw">(<a href="https://paizo.com/paizo/faq/v5748nruor1fm#v5748eaic9qk0" target="_blank" rel="noopener">Paizo-FAQ</a>)</span></details>
 
                         <h3>Weitere Angriffe</h3>
                         <div class="tbl">
@@ -1001,7 +1004,7 @@
                     <h2 class="nach">Trefferpunkte</h2>
                     <div class="brk"><table class="kv tpl"><tbody>
                         <tr><td colspan="4"><a class="srd" target="_blank" rel="noopener" href="https://www.d20pfsrd.com/gamemastering/combat/#natural_healing">Heilung durch Rast</a>:
-                            Nachtruhe <span data-q="+stufe"></span> TP (1 je Stufe) <button type="button" id="rast" class="no-print" title="Nachtruhe: TP in Höhe der Stufe heilen">🌄</button></td></tr>
+                            <button type="button" id="rast" title="Klicken: TP in Höhe der Stufe heilen">Nachtruhe <span data-q="+stufe"></span> TP</button> (1 je Stufe)</td></tr>
                         <tr><td></td><td>0</td><td>TP:</td><td>kampfunfähig (nur eine Aktion)</td></tr>
                         <tr><td>&lt;</td><td>0</td><td>TP:</td><td>bewusstlos und sterbend</td></tr>
                         <tr><td>−</td><td><span data-q="tot_ko"></span></td><td>TP:</td><td>tot (KO-Wert)</td></tr>
