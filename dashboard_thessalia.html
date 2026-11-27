@@ -1826,6 +1826,20 @@
             setTimeout(function () { zeige(); speichere(); }, 0);
         });
         window.addEventListener("pageshow", zeige);
+        /* TP: Antippen fokussiert ausdrücklich (iOS zeigt so sicher die Tastatur) und markiert alles,
+           damit ein neuer Wert den alten direkt ersetzt */
+        (function () {
+            var hp = document.getElementById("hp");
+            function alles() { try { hp.setSelectionRange(0, hp.value.length); } catch (e) { hp.select(); } }
+            function tipp(ev) {
+                ev.preventDefault();   /* sonst setzt der Browser die Einfügemarke und hebt die Markierung auf */
+                if (document.activeElement != hp) hp.focus();
+                alles();
+            }
+            hp.addEventListener("touchend", tipp);
+            hp.addEventListener("mousedown", tipp);
+            hp.addEventListener("focus", function () { alles(); setTimeout(alles, 0); });
+        })();
     </script>
 
 </body>
