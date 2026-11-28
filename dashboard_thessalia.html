@@ -205,9 +205,10 @@
            Farben und Schriften nur über die Variablen unten; alle Zahlen oben in W (Safari ab iOS 9.3; das Grid-Layout braucht ohnehin iOS 10.3). */
 
         /* ---------- Farben und Schriften (helles Theme; dunkles Theme darunter) ---------- */
+        /* --jade-soft: 13 % Jade auf --panel (hell) bzw. 30 % Jade auf --panel (dunkel), kein eigener Grünton */
         :root {
             --paper: #f6f8f6; --panel: #ffffff; --ink: #1c2422; --muted: #5b6965; --line: #d3dbd8; --jade: #2b7a69;
-            --jade-soft: #e3f0ec; --ochre: #a8761f; --ochre-soft: #f5ead6; --rot: #b8402e;
+            --jade-soft: #e3eeec; --ochre: #a8761f; --ochre-soft: #f5ead6; --rot: #b8402e;
             --f-display: "Marcellus SC","Trajan Pro",Georgia,serif;
             --f-body: "IBM Plex Sans Condensed","Roboto Condensed","Arial Narrow",sans-serif;
             --f-num: "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -215,7 +216,7 @@
         @media (prefers-color-scheme:dark) {
             :root:not([data-theme="light"]) {
                 color-scheme: dark; --paper: #121816; --panel: #19201e; --ink: #e3eae7; --muted: #93a29d;
-                --line: #2d3734; --jade: #2b7a69; --jade-soft: #1d332d; --ochre: #dcaa52; --ochre-soft: #362b17; --rot: #e8806c;
+                --line: #2d3734; --jade: #2b7a69; --jade-soft: #1e3b35; --ochre: #dcaa52; --ochre-soft: #362b17; --rot: #e8806c;
             }
         }
 
@@ -278,7 +279,6 @@
         /* ---------- Kopfbereich: Name, Werte-Kästchen, TP ---------- */
         header {
             display: grid; grid-template-columns: 1fr auto; gap: 12px 24px; align-items: end;
-            border-bottom: 3px double var(--line); padding-bottom: 12px;
         }
         header h1 { font-size: 38px; line-height: 1; letter-spacing: .04em; }
         .classes { font-size: 15px; margin-top: 4px; }
@@ -376,8 +376,8 @@
         table.ac4 tr:first-child > :nth-child(1) { width: 27%; } table.ac4 tr:first-child > :nth-child(2) { width: 27%; }
         table.ac4 tr:first-child > :nth-child(3) { width: 35%; } table.ac4 tr:first-child > :nth-child(4) { width: 11%; }
         table.ac4 td { white-space: nowrap; }
-        /* Weitere Angriffe: graues Icon statt Waffenname (Name als Tooltip) */
-        #weitere .ico { width: 1.1em; height: 1.1em; vertical-align: -.2em; fill: none; stroke: var(--muted);
+        /* Weitere Angriffe: Icon in Schriftfarbe (im Dunkelmodus weiß) statt Waffenname (Name als Tooltip) */
+        #weitere .ico { width: 1.1em; height: 1.1em; vertical-align: -.2em; fill: none; stroke: var(--ink);
             stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .brk .rk td, .brk .rk th { padding: 1px 4px; }
         .brk .rk th { white-space: nowrap; }
