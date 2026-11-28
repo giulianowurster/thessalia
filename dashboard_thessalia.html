@@ -379,6 +379,11 @@
         /* Weitere Angriffe: Icon in Schriftfarbe (im Dunkelmodus weiß) statt Waffenname (Name als Tooltip) */
         #weitere .ico { width: 1.1em; height: 1.1em; vertical-align: -.2em; fill: none; stroke: var(--ink);
             stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        /* Spalten nach Inhalt statt fester Breiten: lange Angriffsfolgen (z. B. mit Hast) schieben die übrigen Spalten weiter,
+           statt hineinzuragen; die Icon-Spalte bleibt schmal */
+        #weitere { table-layout: auto; }
+        #weitere tr > :first-child { width: 1.5em; }
+        #weitere tr:first-child > :nth-child(n+2) { width: auto; }
         .brk .rk td, .brk .rk th { padding: 1px 4px; }
         .brk .rk th { white-space: nowrap; }
         .brk .rk td:first-child { color: var(--ink); white-space: nowrap; }
