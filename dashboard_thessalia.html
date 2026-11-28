@@ -154,14 +154,14 @@
             /* Schalter (Tab Kampf): Kennung, Name (kurz: in Aufschlüsselungen), Bonustyp, Wirkung. Werte als Zahl oder Name eines Werts oben.
                Wirkung wie bei Zuständen, dazu: gr (Größenstufen: Reichweite, Würfel), gr_mod (Größenmod. auf Angriff und RK),
                km (KMB und KMV), ausweich (RK, Berührung, KMV), ruestung, ref, extra (Angriffe im vollen Angriff),
-               bew_hast (Bewegung, höchstens verdoppelt), speer_schaden, speer_gr (Würfelstufen nur Speer), speer_typ, "sk:Name" (eine Fertigkeit) */
+               bew_hast (Bewegung, höchstens verdoppelt), speer_schaden, speer_gr (Würfelstufen nur Speer), speer_typ, rw_furcht (RW gegen Bezauberung und Furcht, nur Hinweis), "sk:Name" (eine Fertigkeit) */
             schalter: [
                 { id: "enl", name: "Vergrößert", typ: "Größe", w: { st: "vg_st", ge: "vg_ge", gr: 1, gr_mod: "vg_groesse", km: "vg_km",
                     "sk:Heimlichkeit": "vg_heimlichkeit", "sk:Fliegen": "vg_fliegen" } },
                 { id: "shi", name: "Shillelagh", typ: "Shillelagh", w: { speer_schaden: "shi_schaden", speer_gr: 2, speer_typ: "typ_shi" } },
                 { id: "has", name: "Hast", typ: "Hast", w: { angriff: "hast", ausweich: "hast", ref: "hast", extra: 1, bew_hast: "hast_bew" } },
                 { id: "mag", name: "Magierrüstung", typ: "Rüstung", w: { ruestung: "magierruestung" } },
-                { id: "cou", name: "Lied des Mutes", typ: "Moral", w: { angriff: "mut", schaden: "mut" } },
+                { id: "cou", name: "Lied des Mutes", typ: "Moral", w: { angriff: "mut", schaden: "mut", rw_furcht: "mut" } },
                 { id: "def", name: "Defensiv kämpfen", kurz: "Def. kämpfen", typ: "Defensiv", w: { angriff: "def_angriff", ausweich: "def_rk" } }
             ],
 
@@ -665,7 +665,7 @@
                         <details class="brk">
                             <summary>Aufschlüsselung</summary>
                             <table class="rk"><thead><tr><th>Typ</th><th>Zäh</th><th>Ref</th><th>Wil</th></tr></thead><tbody data-terme="zaeh,ref,wille"></tbody></table>
-                            <span data-q="+ruhiger_geist"></span> Wille gegen Verzauberung (Ruhiger Geist)<br>Entrinnen: gelungener Reflexwurf = kein Schaden</details>
+                            <span data-q="+ruhiger_geist"></span> Wille gegen Verzauberung (Ruhiger Geist)<br><span data-wenn="rw_furcht"><span data-q="+rw_furcht"></span> RW gegen Bezauberung und Furcht (Lied des Mutes)<br></span>Entrinnen: gelungener Reflexwurf = kein Schaden</details>
 
                         <h3>Kampfmanöver</h3>
                         <div class="big">
@@ -1206,6 +1206,7 @@
             function e(k) { return summe(x(k)); }
             var kampf = e("angriff");           /* gilt für alle Angriffe und KMB */
             var groesse = e("gr"), xgr = e("gr_mod");
+            Q.rw_furcht = e("rw_furcht");
 
             /* Attribute und Modifikatoren */
             Q.st = W.st + e("st"); Q.ge = W.ge + e("ge");
