@@ -384,6 +384,11 @@
         #weitere { table-layout: auto; }
         #weitere tr > :first-child { width: 1.5em; }
         #weitere tr:first-child > :nth-child(n+2) { width: auto; }
+        /* Aufschlüsselung offen (.namen): Namen statt Icons, nur die erste Spalte */
+        #weitere .wn, #weitere.namen .ico, #weitere.namen tr > :nth-child(n+2) { display: none; }
+        #weitere.namen .wn { display: inline; }
+        #weitere.namen tr > :first-child { width: auto; }
+        #weitere-brk[open] { padding-bottom: 0; }
         .brk .rk td, .brk .rk th { padding: 1px 4px; }
         .brk .rk th { white-space: nowrap; }
         .brk .rk td:first-child { color: var(--ink); white-space: nowrap; }
@@ -517,6 +522,18 @@
         .wbtn.pri { background: var(--jade); border-color: var(--jade); color: var(--panel); font-family: var(--f-display); letter-spacing: .06em; padding: 6px 18px; }
         .wbtn.pri:hover { color: var(--panel); }
         .wbtn.txt { font: 500 14px var(--f-body); }
+        /* kleiner Schieber ohne Beschriftung (bunte Würfel) */
+        .schieber {
+            -webkit-appearance: none; appearance: none; position: relative; width: 34px; height: 20px; margin: 0 0 0 4px;
+            border-radius: 10px; background: var(--line); cursor: pointer; transition: background .15s;
+        }
+        .schieber::before {
+            content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+            background: var(--panel); transition: transform .15s;
+        }
+        .schieber:checked { background: var(--jade); }
+        .schieber:checked::before { transform: translateX(14px); }
+        .schieber:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
         .wrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 8px 0; }
         /* Würfel-Tab: Inhalt waagerecht und senkrecht mittig im freien Platz unter den Tabs */
         #p-wuerf > div { display: flex; flex-direction: column; justify-content: center; }
@@ -764,24 +781,25 @@
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td title="meist. Kurzbogen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3c8 3 8 15 0 18M6 3v18M3 12h17M17 9l3 3-3 3"/></svg></td>
+                                        <td title="meist. Kurzbogen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3c8 3 8 15 0 18M6 3v18M3 12h17M17 9l3 3-3 3"/></svg><span class="wn">meist. Kurzbogen</span></td>
                                         <td class="c n"><span data-q="bogen"></span></td>
                                         <td class="c n"><span data-q="bogen_w"></span><span data-q="+bogen_dmg"></span></td>
                                         <td class="c n"><span data-q="krit_bogen"></span></td>
                                     </tr>
                                     <tr>
-                                        <td title="Waffenloser Schlag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.035 17.012a3 3 0 0 0-3-3l-.311-.002a.72.72 0 0 1-.505-1.229l1.195-1.195A2 2 0 0 1 10.828 11H12a2 2 0 0 0 0-4H9.243a3 3 0 0 0-2.122.879l-2.707 2.707A4.83 4.83 0 0 0 3 14a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v2a2 2 0 1 0 4 0M13.888 9.662A2 2 0 0 0 17 8V5a2 2 0 1 0-4 0M9 5a2 2 0 1 0-4 0v5M9 7V4a2 2 0 1 0 4 0v3.268"/></svg></td>
+                                        <td title="Waffenloser Schlag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.035 17.012a3 3 0 0 0-3-3l-.311-.002a.72.72 0 0 1-.505-1.229l1.195-1.195A2 2 0 0 1 10.828 11H12a2 2 0 0 0 0-4H9.243a3 3 0 0 0-2.122.879l-2.707 2.707A4.83 4.83 0 0 0 3 14a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v2a2 2 0 1 0 4 0M13.888 9.662A2 2 0 0 0 17 8V5a2 2 0 1 0-4 0M9 5a2 2 0 1 0-4 0v5M9 7V4a2 2 0 1 0 4 0v3.268"/></svg><span class="wn">Waffenloser Schlag</span></td>
                                         <td class="c n"><span data-q="wl"></span></td>
                                         <td class="c n"><span data-q="w_waffenlos"></span><span data-q="+wl_dmg"></span></td>
                                         <td class="c n"><span data-q="krit_waffenlos"></span></td>
                                     </tr>
                                     <tr>
-                                        <td title="Betäubender Schlag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.035 17.012a3 3 0 0 0-3-3l-.311-.002a.72.72 0 0 1-.505-1.229l1.195-1.195A2 2 0 0 1 10.828 11H12a2 2 0 0 0 0-4H9.243a3 3 0 0 0-2.122.879l-2.707 2.707A4.83 4.83 0 0 0 3 14a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v2a2 2 0 1 0 4 0M13.888 9.662A2 2 0 0 0 17 8V5a2 2 0 1 0-4 0M9 5a2 2 0 1 0-4 0v5M9 7V4a2 2 0 1 0 4 0v3.268"/></svg></td>
+                                        <td title="Betäubender Schlag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.035 17.012a3 3 0 0 0-3-3l-.311-.002a.72.72 0 0 1-.505-1.229l1.195-1.195A2 2 0 0 1 10.828 11H12a2 2 0 0 0 0-4H9.243a3 3 0 0 0-2.122.879l-2.707 2.707A4.83 4.83 0 0 0 3 14a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v2a2 2 0 1 0 4 0M13.888 9.662A2 2 0 0 0 17 8V5a2 2 0 1 0-4 0M9 5a2 2 0 1 0-4 0v5M9 7V4a2 2 0 1 0 4 0v3.268"/></svg><span class="wn">Betäubender Schlag</span></td>
                                         <td class="c n" colspan="3">SG <span data-q="sg_betaeub"></span></td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
+                        <details class="brk" id="weitere-brk"><summary>Aufschlüsselung</summary></details>
                     </section>
 
                     <section>
@@ -1067,6 +1085,7 @@
                     <div class="wrow">
                         <button type="button" class="wbtn pri" id="wlos">Würfeln</button>
                         <button type="button" class="wbtn txt" id="wweg">Löschen</button>
+                        <input type="checkbox" class="schieber" id="wbunt" title="bunte Würfel" aria-label="bunte Würfel">
                     </div>
                     <div class="wquelle" id="wquelle"></div>
                 </section>
@@ -1621,13 +1640,13 @@
             var f = akzent();
             var arten = [4, 6, 8, 10, 12, 20], i;
             for (i = 0; i < arten.length; i++) (function (n) {
-                var b = { fertig: false }, k = ["sheet", "hires", "blank"], offen = 3;
+                var b = { fertig: false, grau: {}, satz: {} }, k = ["sheet", "hires", "blank"], offen = 3;
                 WTRAY.bild[n] = b;
                 if (n == 10) WTRAY.bild[100] = b;
                 for (var j = 0; j < k.length; j++) {
                     (function (kk) {
                         var im = new Image();
-                        im.onload = function () { b[kk] = faerbe(im, f); if (--offen == 0) { b.fertig = true; starteTray(); } };
+                        im.onload = function () { b.grau[kk] = im; b[kk] = faerbe(im, f); if (--offen == 0) { b.fertig = true; starteTray(); } };
                         im.src = WBILD["d" + n + "_" + kk];
                     })(k[j]);
                 }
@@ -1643,6 +1662,7 @@
                 d.token = (d.token || 0) + 1;
                 d.v = null; d.start = jetzt; d.dauer = 1100 + Math.random() * 500;
                 d.flip = Math.random() < .5; d.rueck = Math.random() < .5; d.ruhe = 0;
+                d.farbe = document.getElementById("wbunt").checked ? WFARBEN[Math.floor(Math.random() * WFARBEN.length)] : null;
                 seiten.push(d.s);
             }
             var tokens = [];
@@ -1683,9 +1703,19 @@
             }
         }
 
+        /* bunte Würfel: kräftige Farben, die Schattierung und weiße Zahl tragen */
+        var WFARBEN = [[192, 57, 43], [211, 84, 0], [183, 140, 10], [39, 140, 70], [36, 113, 163], [94, 60, 168], [194, 24, 91], [17, 128, 140]];
+        /* Bildsatz eines Würfels in Farbe f (einmal je Farbe eingefärbt) */
+        function satz(b, f) {
+            if (!f) return b;
+            var key = f.join(), s = b.satz[key];
+            if (!s) s = b.satz[key] = { sheet: faerbe(b.grau.sheet, f), hires: faerbe(b.grau.hires, f), blank: faerbe(b.grau.blank, f) };
+            return s;
+        }
         function zeichne(d, gr, t) {
             var ctx = WTRAY.ctx, b = WTRAY.bild[d.s];
             if (!b.fertig) return true;
+            b = satz(b, d.farbe);
             var e = gr * d.scale, fx = d.x + gr / 2 - e / 2, fy = d.y + gr / 2 - e / 2;
             var p = d.dauer > 0 ? (t - d.start) / d.dauer : 1, klein = gr < 100, bewegt = false;
             if (p >= 1 && d.v == null) p = .999;          /* random.org noch nicht da: weiterrollen */
@@ -1840,6 +1870,10 @@
             setTimeout(function () { zeige(); speichere(); }, 0);
         });
         window.addEventListener("pageshow", zeige);
+        /* Weitere Angriffe: Aufschlüsselung zeigt die Waffennamen statt der Icons */
+        document.getElementById("weitere-brk").addEventListener("toggle", function () {
+            klasse(document.getElementById("weitere"), "namen", this.open);
+        });
         /* TP: Antippen fokussiert ausdrücklich (iOS zeigt so sicher die Tastatur) und markiert alles,
            damit ein neuer Wert den alten direkt ersetzt */
         (function () {
