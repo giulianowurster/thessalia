@@ -377,7 +377,7 @@
         table.ac4 tr:first-child > :nth-child(3) { width: 35%; } table.ac4 tr:first-child > :nth-child(4) { width: 11%; }
         table.ac4 td { white-space: nowrap; }
         /* Weitere Angriffe: Icon in Schriftfarbe (im Dunkelmodus weiß) statt Waffenname (Name als Tooltip) */
-        #weitere .ico { width: 1.1em; height: 1.1em; vertical-align: -.2em; fill: none; stroke: var(--ink);
+        #weitere .ico { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.2em; fill: none; stroke: var(--ink);
             stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         /* Spalten nach Inhalt statt fester Breiten: lange Angriffsfolgen (z. B. mit Hast) schieben die übrigen Spalten weiter,
            statt hineinzuragen; die Icon-Spalte bleibt schmal */
@@ -388,7 +388,10 @@
         #weitere .wn, #weitere.namen .ico, #weitere.namen tr > :nth-child(n+2) { display: none; }
         #weitere.namen .wn { display: inline; }
         #weitere.namen tr > :first-child { width: auto; }
+        /* reiner Schalter ohne Inhalt: offen genauso hoch wie zu, Zeilen gleich hoch mit Icon oder Name */
         #weitere-brk[open] { padding-bottom: 0; }
+        #weitere-brk[open] summary { margin-bottom: 0; }
+        #weitere td { height: 1.35em; }
         .brk .rk td, .brk .rk th { padding: 1px 4px; }
         .brk .rk th { white-space: nowrap; }
         .brk .rk td:first-child { color: var(--ink); white-space: nowrap; }
