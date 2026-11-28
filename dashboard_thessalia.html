@@ -368,7 +368,7 @@
         .brk .rkkm { table-layout: fixed; }
         .brk .rkkm th:first-child { width: 78px; }
         .brk .rkkm td { white-space: nowrap; }
-        .brk .rkkm td:last-child, .brk .rkkm th:last-child { text-align: right; white-space: normal; }
+        .brk table.rkkm td:last-child, .brk table.rkkm th:last-child { text-align: right; }
         .brk table + table { margin-top: 12px; }
         /* Angriff: Aufschlüsselung in denselben Spalten wie „Schaden nach Zustand“ */
         table.ac4 { table-layout: fixed; }
@@ -681,7 +681,7 @@
                         </div>
                         <details class="brk">
                             <summary>Aufschlüsselung</summary>
-                            <table class="rk rkkm"><thead><tr><th>Typ</th><th>KMB</th><th>KMB mit Waffe</th><th>KMV</th></tr></thead><tbody data-terme="kmb,kmb_w,kmv"></tbody></table>
+                            <table class="rk rkkm"><thead><tr><th>Typ</th><th>KMB</th><th>mit Waffe</th><th>KMV</th></tr></thead><tbody data-terme="kmb,kmb_w,kmv"></tbody></table>
                             <a class="srd" target="_blank" rel="noopener" href="https://www.d20pfsrd.com/gamemastering/combat/#full_attack">KMB mit Waffe gilt für Entwaffnen, Zerschmettern und <span class="nw">Zu-Fall-Bringen</span>.</a></details>
                     </section>
 
@@ -1277,7 +1277,7 @@
                 for (j = 0; j < km_kmv.length && km_kmv[j][3] != km[i][3]; j++);
                 if (j < km_kmv.length) km_kmv[j][2] += d; else km_kmv.push([km[i][0], km[i][1], d, km[i][3]]);
             }
-            setze("kmv", [T("RK", "Berührungs-RK", "ber", true), T("GAB", "", "gab"), T("Attribut", "ST", "st_m")].concat(km_kmv, x("kmv")));
+            setze("kmv", [T("RK", "", "ber", true), T("GAB", "", "gab"), T("Attribut", "ST", "st_m")].concat(km_kmv, x("kmv")));
             Q.aoo = 1 + ge;
             var angriff = x("angriff").concat(x("gr_mod"), x("nah")), t_gef = T("Attribut", "GE (Finesse)", "ge_m");
             setze("atk", [T("GAB", "", "gab"), t_gef].concat(waffe, angriff));
