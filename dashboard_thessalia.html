@@ -239,12 +239,6 @@
         }
         .wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 18px; }
         #tabinhalt, .kopf { display: grid; gap: 18px; }
-        /* Kopf (Name, TP, Attribute, Tabs) bleibt beim Scrollen oben stehen; nicht bei niedrigen Fenstern (Handy quer).
-           Mit sticky statt eigenem Scrollbereich: html/body mit overflow: hidden ließ auf dem iPad die Tastatur am TP-Feld nicht erscheinen */
-        @media screen and (min-height:600px) {
-            body { padding-top: 0; }
-            .kopf { position: -webkit-sticky; position: sticky; top: 0; z-index: 5; background: var(--paper); padding-top: 20px; }
-        }
         h1, h2, h3 { font-family: var(--f-display); font-weight: 400; margin: 0; text-wrap: balance; }
         h2 {
             font-size: 15px; letter-spacing: .08em; color: var(--jade); border-bottom: 1.5px solid var(--jade);
