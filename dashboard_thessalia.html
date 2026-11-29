@@ -48,7 +48,7 @@
             fp_rasse: 1,                       /* Mensch: +1 Fertigkeitspunkt je Stufe */
 
             /* Ausrüstung */
-            meisterhaft: 1, schildring: 2, ablenkung: 1, umhang: 1, talisman: 5, talisman_tag: 1, perle: 1, stirnband: 3,
+            meisterhaft: 1, schildring: 2, ablenkung: 1, umhang: 1, nat_ruestung: 2, perle: 1, stirnband: 3,
 
             /* Talente, Klassenmerkmale, Wesenszug */
             waffenfokus: 1, waffenspez: 2, verb_init: 4, ausweichen: 1, hagel_malus: -2,
@@ -574,8 +574,7 @@
                 </div>
                 <div class="vital">
                     <div class="k">Initiative</div>
-                    <div class="v stapel"><span data-sicht="tal_frei"><span data-q="+init1"></span></span><span data-sicht="tal_weg"><span data-q="+init"></span></span></div>
-                    <div class="x stapel"><span data-sicht="tal_frei">sonst <span data-q="+init"></span></span><span data-sicht="tal_weg">1. am Tag <span data-q="+init1"></span></span></div>
+                    <div class="v"><span data-q="+init"></span></div>
                 </div>
                 <div class="vital">
                     <div class="k">Bewegung</div>
@@ -695,7 +694,6 @@
                                 <div class="trow"><span><span data-q="zauber_1_name"></span> <small class="muted">1 min</small></span><span class="boxes" data-n="zauber_1_ges"></span></div>
                                 <div class="trow"><span>Perle der Macht</span><span class="boxes" data-n="perle"></span></div>
                                 <div class="trow"><span><span data-q="domaene_name"></span> <small class="muted">1 min</small></span><span class="boxes" data-n="domaene"></span></div>
-                                <div class="trow"><span>Mächtiger Talisman (Gefahrengespür)</span><span class="boxes" data-n="talisman_tag"></span></div>
                             </div>
                         </form>
                     </section>
@@ -1253,14 +1251,13 @@
             Q.reichw = felder(1 + groesse);
             Q.reichw_st = felder(2 * (1 + groesse));
             Q.init = ge + W.verb_init + e("ini");
-            Q.init1 = Q.init + W.talisman;
 
             /* Abwehr: Berührung ohne Rüstung und Schild; auf dem falschen Fuß ohne GE-Bonus und Ausweichboni.
                Bei manchen Zuständen entfallen GE-Bonus und Ausweichboni ganz (GE-Malus bleibt). */
             var weg = e("ge_weg"), t_ge = weg ? ["GE", "GE-Modifikator", Math.min(ge, 0)] : T("GE", "GE-Modifikator", "ge_m");
             var ausw = weg ? [] : [T("Ausweichen", "Ausweichen (Talent)", "ausweichen")].concat(x("ausweich"),
                 [["Ausweichen", "Ki (schnelle Aktion)", W.ki_rk, "info", "ki_rk"]]);
-            var schutz = x("ruestung").concat([T("Schild", "Schildring", "schildring")]);
+            var schutz = x("ruestung").concat([T("Schild", "Schildring", "schildring"), T("Natürlich", "Amulett der natürlichen Rüstung", "nat_ruestung")]);
             setze("rk", [["Grundwert", "Basis", 10, null, null, true]].concat(schutz, [T("Ablenkung", "Schutzring", "ablenkung"), t_ge,
                 T("WE", "WE-Modifikator (Mönch)", "we_m"), T("Mönch", "Stufe " + moench, "moench_rk")], ausw, x("gr_mod"), x("rk")));
             setze("ber", ohne(Q.terme.rk, schutz));
@@ -1488,9 +1485,6 @@
             document.getElementById("zaktiv").textContent = akt.length ? "Zustände: " + akt.join(", ") : "";
             var Q = ZQ = rechne(t), Q0 = Q0_CACHE || (Q0_CACHE = rechne({}));
             document.getElementById("hp-anz").textContent = document.getElementById("hp").value;
-            /* Initiative: Talisman (Tagesressourcen) noch frei → Wert mit Talisman groß, sonst ohne */
-            Q.tal_frei = !!document.querySelector('[data-n="talisman_tag"] input:not(:checked)');
-            Q.tal_weg = !Q.tal_frei;
             /* jeden aktiven Schalter und Zustand einzeln durchrechnen: welche Werte hebt er, welche senkt er? */
             var einzeln = [], e1;
             for (id in t) if (t[id]) { e1 = {}; e1[id] = t[id]; einzeln.push(rechne(e1, true)); }
