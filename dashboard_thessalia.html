@@ -659,7 +659,7 @@
                         </div>
                         <details class="brk">
                             <summary>Aufschlüsselung</summary>
-                            <table class="rk"><thead><tr><th>Typ</th><th>Zäh</th><th>Ref</th><th>Wil</th></tr></thead><tbody data-terme="zaeh,ref,wille"></tbody></table>
+                            <table class="rk"><thead><tr><th>Typ</th><th>Zäh (KO)</th><th>Ref (GE)</th><th>Wil (WE)</th></tr></thead><tbody data-terme="zaeh,ref,wille"></tbody></table>
                             <span data-q="+ruhiger_geist"></span> Wille gegen Verzauberung (Ruhiger Geist)<br><span data-wenn="rw_furcht"><span data-q="+rw_furcht"></span> RW gegen Bezauberung und Furcht (Lied des Mutes)<br></span>Entrinnen: gelungener Reflexwurf = kein Schaden</details>
 
                         <h3>Kampfmanöver</h3>
@@ -1257,15 +1257,15 @@
             var weg = e("ge_weg"), t_ge = weg ? ["GE", "", Math.min(ge, 0)] : T("GE", "", "ge_m");
             var ausw = weg ? [] : [T("Ausweichen", "Ausweichen (Talent)", "ausweichen")].concat(x("ausweich"),
                 [["Ausweichen", "Ki (schnelle Aktion)", W.ki_rk, "info", "ki_rk"]]);
-            var schutz = x("ruestung").concat([T("Schild", "Schildring", "schildring"), T("Natürlich", "Amulett der natürlichen Rüstung", "nat_ruestung")]);
+            var schutz = x("ruestung").concat([T("Schild", "Schildring", "schildring"), T("Natürlich", "Amulett d. n. Rüstung", "nat_ruestung")]);
             setze("rk", [["Grundwert", "Basis", 10, null, null, true]].concat(schutz, [T("Ablenkung", "Schutzring", "ablenkung"), t_ge,
                 T("WE (Mönch)", "", "we_m"), T("Mönch", "", "moench_rk")], ausw, x("gr_mod"), x("rk")));
             setze("ber", ohne(Q.terme.rk, schutz));
             setze("ff", ohne(Q.terme.rk, ausw.concat(ge > 0 ? [t_ge] : [])));
-            var umhang = T("Resistenz", "Umhang", "umhang");
-            setze("zaeh", rw[0].concat([T("Attribut", "KO", "ko_m"), umhang], x("rw")));
-            setze("ref", rw[1].concat([T("Attribut", "GE", "ge_m"), umhang], x("ref"), x("rw")));
-            setze("wille", rw[2].concat([T("Attribut", "WE", "we_m"), umhang], x("rw")));
+            var umhang = T("Umhang", "", "umhang");
+            setze("zaeh", rw[0].concat([T("Attribut", "", "ko_m"), umhang], x("rw")));
+            setze("ref", rw[1].concat([T("Attribut", "", "ge_m"), umhang], x("ref"), x("rw")));
+            setze("wille", rw[2].concat([T("Attribut", "", "we_m"), umhang], x("rw")));
             Q.tp_max = W.tp_max + e("tp");
             Q.tot = -W.ko; Q.tot_ko = W.ko;
             Q.rast = Q.stufe + Q.ko_m;   /* Charakterstufe (Summe aller Klassenstufen) + KO-Mod. */
