@@ -1,5 +1,7 @@
 # Thessalia
 
-Vibe-coded Charakterbogen für meine Pathfinder-Figur Thessalia (Mönch). Eine HTML-Datei, kein Build.
+Vibe-coded Charakterbogen für meine Pathfinder-Figur Thessalia.
+
+Vibe-coded character sheet for my Pathfinder character Thessalia.
 
 **Live:** https://giulianowurster.github.io/thessalia
