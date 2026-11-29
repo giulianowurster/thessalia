@@ -1254,12 +1254,12 @@
 
             /* Abwehr: Berührung ohne Rüstung und Schild; auf dem falschen Fuß ohne GE-Bonus und Ausweichboni.
                Bei manchen Zuständen entfallen GE-Bonus und Ausweichboni ganz (GE-Malus bleibt). */
-            var weg = e("ge_weg"), t_ge = weg ? ["GE", "GE-Modifikator", Math.min(ge, 0)] : T("GE", "GE-Modifikator", "ge_m");
+            var weg = e("ge_weg"), t_ge = weg ? ["GE", "", Math.min(ge, 0)] : T("GE", "", "ge_m");
             var ausw = weg ? [] : [T("Ausweichen", "Ausweichen (Talent)", "ausweichen")].concat(x("ausweich"),
                 [["Ausweichen", "Ki (schnelle Aktion)", W.ki_rk, "info", "ki_rk"]]);
             var schutz = x("ruestung").concat([T("Schild", "Schildring", "schildring"), T("Natürlich", "Amulett der natürlichen Rüstung", "nat_ruestung")]);
             setze("rk", [["Grundwert", "Basis", 10, null, null, true]].concat(schutz, [T("Ablenkung", "Schutzring", "ablenkung"), t_ge,
-                T("WE", "WE-Modifikator (Mönch)", "we_m"), T("Mönch", "Stufe " + moench, "moench_rk")], ausw, x("gr_mod"), x("rk")));
+                T("WE (Mönch)", "", "we_m"), T("Mönch", "", "moench_rk")], ausw, x("gr_mod"), x("rk")));
             setze("ber", ohne(Q.terme.rk, schutz));
             setze("ff", ohne(Q.terme.rk, ausw.concat(ge > 0 ? [t_ge] : [])));
             var umhang = T("Resistenz", "Umhang", "umhang");
