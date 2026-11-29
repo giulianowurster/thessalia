@@ -1064,7 +1064,7 @@
                     <h2 class="nach">Trefferpunkte</h2>
                     <div class="brk"><table class="kv tpl"><tbody>
                         <tr><td colspan="4"><a class="srd" target="_blank" rel="noopener" href="https://www.d20pfsrd.com/gamemastering/combat/#natural_healing">Heilung durch Rast</a>:
-                            <a href="#" id="rast" role="button" title="Klicken: TP in Höhe von Stufe + KO-Modifikator heilen">Nachtruhe <span data-q="+rast"></span> TP</a> (Stufe + KO-Mod.)</td></tr>
+                            <a href="#" id="rast" role="button" title="Klicken: TP in Höhe von Charakterstufe + KO-Modifikator heilen">Nachtruhe <span data-q="+rast"></span> TP</a> (Charakterstufe + KO-Mod.)</td></tr>
                         <tr><td></td><td>0</td><td>TP:</td><td>kampfunfähig (nur eine Aktion)</td></tr>
                         <tr><td>&lt;</td><td>0</td><td>TP:</td><td>bewusstlos und sterbend</td></tr>
                         <tr><td>−</td><td><span data-q="tot_ko"></span></td><td>TP:</td><td>tot (KO-Wert)</td></tr>
@@ -1268,7 +1268,7 @@
             setze("wille", rw[2].concat([T("Attribut", "WE", "we_m"), umhang], x("rw")));
             Q.tp_max = W.tp_max + e("tp");
             Q.tot = -W.ko; Q.tot_ko = W.ko;
-            Q.rast = Q.stufe + Q.ko_m;
+            Q.rast = Q.stufe + Q.ko_m;   /* Charakterstufe (Summe aller Klassenstufen) + KO-Mod. */
 
             /* Angriff: Mönchsstufe zählt bei KMB und Schlaghagel als GAB */
             var gab_mt = Q.gab_mt = Q.hagel_gab = gab - Q.gab_moench + moench;
@@ -1848,7 +1848,7 @@
             for (var b = ev.target; b && b.getAttribute; b = b.parentNode)
                 if (b.getAttribute("data-tab")) { tab(b.getAttribute("data-tab")); speichere(); return; }
         });
-        /* 🌄 Nachtruhe: natürliche Heilung, Stufe + KO-Modifikator, höchstens bis zum Maximum */
+        /* 🌄 Nachtruhe: natürliche Heilung, Charakterstufe + KO-Modifikator, höchstens bis zum Maximum */
         document.getElementById("rast").addEventListener("click", function (ev) {
             ev.preventDefault();
             var hp = document.getElementById("hp"), jetzt = parseInt(hp.value, 10);
